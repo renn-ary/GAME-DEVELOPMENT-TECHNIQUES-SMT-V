@@ -1,3 +1,4 @@
+
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "The Silent Annex",
@@ -9,24 +10,19 @@
     "devUrl": "http://localhost:5173",
     "frontendDist": "../dist"
   },
-
-    "app": {
-      "windows": [
-        {
-          "title": "",
-          "width": 1280,
-          "height": 720,
-          "resizable": true,
-          "maximized": true,
-          "fullscreen": false,
-          "decorations": false,
-          "center": true
-        }
-      ],
-      "security": {
-        "csp": null
+  "app": {
+    "windows": [
+      {
+        "title": "",
+        "width": 1280,
+        "height": 720,
+        "resizable": true,
+        "maximized": true,
+        "fullscreen": false,
+        "decorations": false,
+        "center": true
       }
-    },
+    ],
     "security": {
       "csp": null
     }
