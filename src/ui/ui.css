@@ -1742,3 +1742,117 @@ input[type="range"]::-moz-range-thumb {
     display: none;
   }
 }
+
+
+/* =========================================
+   THE SILENT ANNEX - CUSTOM WINDOW CONTROLS
+   ========================================= */
+
+.desktop-window-controls {
+  position: fixed;
+  top: 0;
+  right: 0;
+
+  width: 190px;
+  height: 55px;
+
+  z-index: 99999;
+
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+
+  pointer-events: none;
+}
+
+/* Window buttons container */
+
+.desktop-window-buttons {
+  display: flex;
+  align-items: center;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transform: translateY(-5px);
+
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 160ms ease;
+
+  pointer-events: none;
+}
+
+/* Reveal controls when pointer enters top-right */
+
+.desktop-window-controls.visible .desktop-window-buttons {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+
+  pointer-events: auto;
+}
+
+/* Individual buttons */
+
+.desktop-window-button {
+  appearance: none;
+
+  width: 48px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 0;
+
+  background: rgba(12, 14, 15, 0.92);
+  color: #d6d0c0;
+
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+
+  cursor: pointer;
+  outline: none;
+
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.desktop-window-button:hover {
+  background: rgba(75, 78, 78, 0.95);
+  color: #ffffff;
+}
+
+.desktop-window-button.close:hover {
+  background: #c42b2b;
+  color: #ffffff;
+}
+
+.desktop-window-button:active {
+  filter: brightness(0.8);
+}
+
+/* Keep the controls accessible above all game interfaces */
+
+.desktop-window-controls,
+.desktop-window-controls * {
+  user-select: none;
+}
+
+.desktop-window-controls {
+  pointer-events: none;
+}
+
+.desktop-window-buttons {
+  pointer-events: none;
+}
+
+.desktop-window-controls.visible .desktop-window-buttons {
+  pointer-events: auto;
+}
