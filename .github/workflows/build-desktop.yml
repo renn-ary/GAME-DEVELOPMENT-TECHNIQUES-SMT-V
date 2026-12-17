@@ -1,3 +1,4 @@
+
 name: Build The Silent Annex Desktop
 
 on:
@@ -21,8 +22,9 @@ jobs:
           - platform: Windows
             os: windows-latest
             bundles: msi
-          - platform: macOS
-            os: macos-13
+
+          - platform: macOS Intel x86_64
+            os: macos-15
             bundles: app,dmg
 
     steps:
@@ -37,6 +39,8 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
 
       - name: Install JavaScript dependencies
         run: npm ci
@@ -45,7 +49,12 @@ jobs:
         run: npm run build
 
       - name: Build Tauri application
+        if: matrix.platform == 'Windows'
         run: npx tauri build --bundles ${{ matrix.bundles }}
+
+      - name: Build Tauri macOS Intel
+        if: matrix.platform == 'macOS Intel x86_64'
+        run: npx tauri build --target x86_64-apple-darwin --bundles ${{ matrix.bundles }}
 
       - name: Upload Windows MSI
         if: matrix.platform == 'Windows'
@@ -55,18 +64,18 @@ jobs:
           path: src-tauri/target/release/bundle/msi/*.msi
           if-no-files-found: error
 
-      - name: Upload macOS application
-        if: matrix.platform == 'macOS'
+      - name: Upload macOS Intel APP
+        if: matrix.platform == 'macOS Intel x86_64'
         uses: actions/upload-artifact@v4
         with:
-          name: The-Silent-Annex-macOS-APP
-          path: src-tauri/target/release/bundle/macos/*.app
+          name: The-Silent-Annex-macOS-Intel-APP
+          path: src-tauri/target/x86_64-apple-darwin/release/bundle/macos/*.app
           if-no-files-found: error
 
-      - name: Upload macOS DMG
-        if: matrix.platform == 'macOS'
+      - name: Upload macOS Intel DMG
+        if: matrix.platform == 'macOS Intel x86_64'
         uses: actions/upload-artifact@v4
         with:
-          name: The-Silent-Annex-macOS-DMG
-          path: src-tauri/target/release/bundle/dmg/*.dmg
+          name: The-Silent-Annex-macOS-Intel-DMG
+          path: src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*.dmg
           if-no-files-found: error
