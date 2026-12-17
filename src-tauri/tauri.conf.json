@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "the-silent-annex",
+  "productName": "The Silent Annex",
   "version": "0.1.0",
   "identifier": "com.silentannex.game",
   "build": {
@@ -12,11 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "the-silent-annex",
+        "title": "The Silent Annex",
         "width": 800,
         "height": 600,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": true
       }
     ],
     "security": {
