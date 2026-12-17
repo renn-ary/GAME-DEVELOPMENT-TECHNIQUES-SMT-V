@@ -25,6 +25,8 @@ if (import.meta.env.DEV) {
   import.meta.hot?.dispose(() => game.dispose());
 }
 
-const desktopControls = isTauri() ? new DesktopWindowControls() : null;
+if (isTauri()) {
+  new DesktopWindowControls();
+}
 
 void game.boot();
