@@ -1743,9 +1743,11 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
+
 /* =========================================
    THE SILENT ANNEX - CUSTOM WINDOW CONTROLS
    ========================================= */
+
 .desktop-window-controls {
   position: fixed;
   top: 0;
@@ -1760,7 +1762,7 @@ input[type="range"]::-moz-range-thumb {
   justify-content: flex-end;
   align-items: flex-start;
 
-  pointer-events: none;
+  pointer-events: none !important;
   user-select: none;
 }
 
@@ -1777,7 +1779,7 @@ input[type="range"]::-moz-range-thumb {
     transform 160ms ease,
     visibility 160ms ease;
 
-  pointer-events: none;
+  pointer-events: none !important;
 }
 
 .desktop-window-controls.visible .desktop-window-buttons {
@@ -1785,7 +1787,7 @@ input[type="range"]::-moz-range-thumb {
   visibility: visible;
   transform: translateY(0);
 
-  pointer-events: auto;
+  pointer-events: auto !important;
 }
 
 .desktop-window-button {
@@ -1811,10 +1813,6 @@ input[type="range"]::-moz-range-thumb {
 
   cursor: pointer;
   outline: none;
-
-  transition:
-    background 140ms ease,
-    color 140ms ease;
 }
 
 .desktop-window-button:hover {
