@@ -1743,11 +1743,9 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
-
 /* =========================================
    THE SILENT ANNEX - CUSTOM WINDOW CONTROLS
    ========================================= */
-
 .desktop-window-controls {
   position: fixed;
   top: 0;
@@ -1763,9 +1761,8 @@ input[type="range"]::-moz-range-thumb {
   align-items: flex-start;
 
   pointer-events: none;
+  user-select: none;
 }
-
-/* Window buttons container */
 
 .desktop-window-buttons {
   display: flex;
@@ -1773,7 +1770,6 @@ input[type="range"]::-moz-range-thumb {
 
   opacity: 0;
   visibility: hidden;
-
   transform: translateY(-5px);
 
   transition:
@@ -1784,8 +1780,6 @@ input[type="range"]::-moz-range-thumb {
   pointer-events: none;
 }
 
-/* Reveal controls when pointer enters top-right */
-
 .desktop-window-controls.visible .desktop-window-buttons {
   opacity: 1;
   visibility: visible;
@@ -1793,8 +1787,6 @@ input[type="range"]::-moz-range-thumb {
 
   pointer-events: auto;
 }
-
-/* Individual buttons */
 
 .desktop-window-button {
   appearance: none;
@@ -1806,6 +1798,7 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   justify-content: center;
 
+  padding: 0;
   border: none;
   border-radius: 0;
 
@@ -1836,23 +1829,4 @@ input[type="range"]::-moz-range-thumb {
 
 .desktop-window-button:active {
   filter: brightness(0.8);
-}
-
-/* Keep the controls accessible above all game interfaces */
-
-.desktop-window-controls,
-.desktop-window-controls * {
-  user-select: none;
-}
-
-.desktop-window-controls {
-  pointer-events: none;
-}
-
-.desktop-window-buttons {
-  pointer-events: none;
-}
-
-.desktop-window-controls.visible .desktop-window-buttons {
-  pointer-events: auto;
 }
