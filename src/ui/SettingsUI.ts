@@ -1,24 +1,20 @@
 import type { GameAction, QualityLevel, Settings, SettingsData } from '../core/Settings';
+import { t } from '../i18n';
 import { button, el, keyLabel } from './dom';
 import type { Screen } from './UIManager';
 
 const ACTION_LABELS: Record<GameAction, string> = {
-  forward: 'Move forward',
-  back: 'Move back',
-  left: 'Move left',
-  right: 'Move right',
-  run: 'Run',
-  crouch: 'Crouch',
-  interact: 'Interact',
-  flashlight: 'Torch',
-  inventory: 'Inventory',
-  journal: 'Journal',
-  pause: 'Pause',
+  forward: 'action.forward', back: 'action.back', left: 'action.left', right: 'action.right',
+  run: 'action.run', crouch: 'action.crouch', interact: 'action.interact', flashlight: 'action.flashlight',
+  inventory: 'action.inventory', journal: 'action.journal', pause: 'action.pause',
 };
 
 export class SettingsUI implements Screen {
   readonly root: HTMLElement;
   private body: HTMLElement;
+  private title: HTMLElement;
+  private restoreButton: HTMLButtonElement;
+  private backButton: HTMLButtonElement;
   private listening: { action: GameAction; element: HTMLButtonElement } | null = null;
 
   constructor(
@@ -29,19 +25,26 @@ export class SettingsUI implements Screen {
     this.root = el('div', 'screen overlay-screen');
     const panel = el('div', 'panel');
     this.body = el('div', 'panel-body');
-    panel.append(
-      el('div', 'panel-header', [el('h2', 'panel-title', 'Settings')]),
-      this.body,
-      el('div', 'panel-footer', [
-        button('text-button', 'Restore Defaults', () => {
+    this.title = el('h2', 'panel-title', t('settings.title'));
+    this.restoreButton = button('text-button', t('settings.restore'), () => {
           this.settings.reset();
           this.playSound('ui:select');
           this.render();
-        }),
-        button('text-button', 'Back', onBack),
-      ]),
+        });
+    this.backButton = button('text-button', t('settings.back'), onBack);
+    panel.append(
+      el('div', 'panel-header', [this.title]),
+      this.body,
+      el('div', 'panel-footer', [this.restoreButton, this.backButton]),
     );
     this.root.append(panel);
+    this.render();
+  }
+
+  refreshLanguage(): void {
+    this.title.textContent = t('settings.title');
+    this.restoreButton.textContent = t('settings.restore');
+    this.backButton.textContent = t('settings.back');
     this.render();
   }
 
@@ -81,8 +84,8 @@ export class SettingsUI implements Screen {
   private toggle(label: string, key: 'invertY' | 'cinematicCameras'): HTMLElement {
     const value = this.settings.data[key];
     const segment = el('div', 'segmented', [
-      this.segmentButton('Off', !value, () => this.settings.update({ [key]: false } as Partial<SettingsData>)),
-      this.segmentButton('On', value, () => this.settings.update({ [key]: true } as Partial<SettingsData>)),
+      this.segmentButton(t('settings.off'), !value, () => this.settings.update({ [key]: false } as Partial<SettingsData>)),
+      this.segmentButton(t('settings.on'), value, () => this.settings.update({ [key]: true } as Partial<SettingsData>)),
     ]);
     return el('div', 'setting-row', [el('span', '', label), el('div', 'setting-control', [segment])]);
   }
@@ -102,7 +105,7 @@ export class SettingsUI implements Screen {
     const data = this.settings.data;
 
     const qualityRow = el('div', 'setting-row', [
-      el('span', '', 'Graphics quality'),
+      el('span', '', t('settings.quality')),
       el('div', 'setting-control', [
         el(
           'div',
@@ -115,13 +118,13 @@ export class SettingsUI implements Screen {
     ]);
 
     const fullscreen = el('div', 'setting-row', [
-      el('span', '', 'Fullscreen'),
+      el('span', '', t('settings.fullscreen')),
       el('div', 'setting-control', [
         el('div', 'segmented', [
-          this.segmentButton('Off', !document.fullscreenElement, () => {
+          this.segmentButton(t('settings.off'), !document.fullscreenElement, () => {
             if (document.fullscreenElement) void document.exitFullscreen();
           }),
-          this.segmentButton('On', Boolean(document.fullscreenElement), () => {
+          this.segmentButton(t('settings.on'), Boolean(document.fullscreenElement), () => {
             void document.documentElement.requestFullscreen?.().catch(() => {});
           }),
         ]),
@@ -132,33 +135,42 @@ export class SettingsUI implements Screen {
       const bindButton = el('button', 'bind-button', keyLabel(data.bindings[action]), { type: 'button' });
       bindButton.addEventListener('click', () => {
         this.listening = { action, element: bindButton };
-        bindButton.textContent = 'Press a key';
+        bindButton.textContent = t('settings.pressKey');
         bindButton.classList.add('listening');
       });
-      return el('div', 'setting-row', [el('span', '', ACTION_LABELS[action]), el('div', 'setting-control', [bindButton])]);
+      return el('div', 'setting-row', [el('span', '', t(ACTION_LABELS[action])), el('div', 'setting-control', [bindButton])]);
     });
 
+    const language = el('div', 'setting-row', [
+      el('span', '', t('language.title')) ,
+      el('div', 'setting-control', [el('div', 'segmented', [
+        this.segmentButton(t('language.id'), data.language === 'id', () => this.settings.update({ language: 'id' })),
+        this.segmentButton(t('language.en'), data.language === 'en', () => this.settings.update({ language: 'en' })),
+      ])]),
+    ]);
+
     this.body.replaceChildren(
+      el('div', 'settings-group', [el('span', 'label', t('language.title')), language]),
       el('div', 'settings-group', [
-        el('span', 'label', 'Display'),
-        this.slider('Brightness', 'brightness', 0.5, 2, 0.05, percent),
+        el('span', 'label', t('settings.display')),
+        this.slider(t('settings.brightness'), 'brightness', 0.5, 2, 0.05, percent),
         qualityRow,
-        this.slider('Resolution scale', 'renderScale', 0.5, 1, 0.05, percent),
-        this.slider('Field of view', 'fov', 50, 85, 1, (value) => `${Math.round(value)}`),
-        this.toggle('Cinematic cameras', 'cinematicCameras'),
+        this.slider(t('settings.scale'), 'renderScale', 0.5, 1, 0.05, percent),
+        this.slider(t('settings.fov'), 'fov', 50, 85, 1, (value) => `${Math.round(value)}`),
+        this.toggle(t('settings.cinematic'), 'cinematicCameras'),
         fullscreen,
       ]),
       el('div', 'settings-group', [
-        el('span', 'label', 'Sound'),
-        this.slider('Master volume', 'masterVolume', 0, 1, 0.01, percent),
-        this.slider('Music volume', 'musicVolume', 0, 1, 0.01, percent),
-        this.slider('Effects volume', 'sfxVolume', 0, 1, 0.01, percent),
-        this.slider('Ambient volume', 'ambientVolume', 0, 1, 0.01, percent),
+        el('span', 'label', t('settings.sound')),
+        this.slider(t('settings.master'), 'masterVolume', 0, 1, 0.01, percent),
+        this.slider(t('settings.music'), 'musicVolume', 0, 1, 0.01, percent),
+        this.slider(t('settings.effects'), 'sfxVolume', 0, 1, 0.01, percent),
+        this.slider(t('settings.ambient'), 'ambientVolume', 0, 1, 0.01, percent),
       ]),
       el('div', 'settings-group', [
-        el('span', 'label', 'Controls'),
-        this.slider('Mouse sensitivity', 'mouseSensitivity', 0.2, 3, 0.05, (value) => value.toFixed(2)),
-        this.toggle('Invert vertical look', 'invertY'),
+        el('span', 'label', t('settings.controls')),
+        this.slider(t('settings.sensitivity'), 'mouseSensitivity', 0.2, 3, 0.05, (value) => value.toFixed(2)),
+        this.toggle(t('settings.invert'), 'invertY'),
         ...bindings,
       ]),
     );

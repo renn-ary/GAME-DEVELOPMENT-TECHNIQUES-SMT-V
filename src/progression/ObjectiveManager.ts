@@ -1,6 +1,7 @@
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/GameEvents';
 import { OBJECTIVES } from './content/objectives';
+import { t } from '../i18n';
 
 export class ObjectiveManager {
   currentId = 'arrive';
@@ -9,7 +10,7 @@ export class ObjectiveManager {
   constructor(private bus: EventBus<GameEvents>) {}
 
   get text(): string {
-    return OBJECTIVES[this.currentId] ?? '';
+    return t(`objective.${this.currentId}`, OBJECTIVES[this.currentId] ?? '');
   }
 
   /** Moves to a new objective. Setting the current one again does nothing. */

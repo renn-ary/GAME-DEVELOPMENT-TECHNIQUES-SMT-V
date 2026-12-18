@@ -510,4 +510,18 @@ NOTE: Chamber B is a test room only. It is not the Annex. Level C access is by g
   },
 ];
 
-export const DOCUMENTS: Record<string, DocumentDef> = Object.fromEntries(docs.map((doc) => [doc.id, doc]));
+import { t } from '../../i18n';
+
+const rawDocuments: Record<string, DocumentDef> = Object.fromEntries(docs.map((doc) => [doc.id, doc]));
+export const DOCUMENTS: Record<string, DocumentDef> = new Proxy(rawDocuments, {
+  get(target, property: string | symbol): DocumentDef | undefined {
+    if (typeof property !== 'string') return Reflect.get(target, property) as DocumentDef | undefined;
+    const doc = target[property];
+    if (!doc) return undefined;
+    return {
+      ...doc,
+      title: t(`document.${doc.id}.title`, doc.title),
+      source: t(`document.${doc.id}.source`, doc.source),
+    };
+  },
+});

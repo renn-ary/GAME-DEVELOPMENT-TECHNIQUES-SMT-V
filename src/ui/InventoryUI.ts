@@ -72,6 +72,8 @@ export class InventoryUI implements Screen {
     this.render();
   }
 
+  refreshLanguage(): void { this.render(); }
+
   onClose(): void {
     this.host.showInspector(null);
     for (const off of this.listeners) off();

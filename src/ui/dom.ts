@@ -1,3 +1,18 @@
+import { onLanguageChange, translateText } from '../i18n';
+
+const localizedNodes = new Map<Text, string>();
+onLanguageChange(() => {
+  for (const [node, source] of localizedNodes) {
+    if (!node.isConnected) localizedNodes.delete(node);
+    else node.textContent = translateText(source);
+  }
+});
+function localizedText(source: string): Text {
+  const node = document.createTextNode(translateText(source));
+  localizedNodes.set(node, source);
+  return node;
+}
+
 // A tiny helper for building interface elements in code, without a framework.
 
 type Attributes = Record<string, string | number | boolean | undefined>;
@@ -10,8 +25,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
   if (className) element.className = className;
-  if (typeof content === 'string') element.textContent = content;
-  else if (content) element.append(...content);
+  if (typeof content === 'string') element.append(localizedText(content));
+  else if (content) element.append(...content.map((part) => typeof part === 'string' ? localizedText(part) : part));
   if (attributes) {
     for (const [key, value] of Object.entries(attributes)) {
       if (value === undefined || value === false) continue;

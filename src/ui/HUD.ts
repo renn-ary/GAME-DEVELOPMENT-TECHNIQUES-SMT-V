@@ -4,6 +4,7 @@
 import { InteractionPrompt } from '../interaction/InteractionPrompt';
 import { el, keyLabel } from './dom';
 import type { SettingsData } from '../core/Settings';
+import { t } from '../i18n';
 
 const OBJECTIVE_SHOW_TIME = 7;
 const CONTROLS_SHOW_TIME = 16;
@@ -12,6 +13,9 @@ export class HUD {
   readonly root: HTMLElement;
   readonly prompt = new InteractionPrompt();
   private objective = el('div', 'hud-objective');
+  private objectiveLabel = el('div', 'label', t('hud.objective'));
+  private torchLabel = el('span', 'label', t('hud.torch'));
+  private noiseLabel = el('span', 'label', t('hud.noise'));
   private objectiveText = el('div', 'hud-objective-text');
   private subtitle = el('div', 'hud-subtitle');
   private toasts = el('div', 'hud-toast');
@@ -19,10 +23,10 @@ export class HUD {
   private batteryFill = el('div');
   private noiseBar = el('div', 'hud-bar hud-noise-bar');
   private noiseFill = el('div');
-  private saveIndicator = el('div', 'hud-save', [el('i'), 'Saving']);
+  private saveIndicator = el('div', 'hud-save', [el('i'), t('hud.saving')]);
   private dot = el('div', 'hud-dot');
   private controls = el('div', 'hud-controls');
-  private mouseHint = el('div', 'hud-mouse-hint', 'Click to look around. Or drag to look.');
+  private mouseHint = el('div', 'hud-mouse-hint', t('hud.look'));
   private objectiveTimer = 0;
   private subtitleQueue: { text: string; hold: number }[] = [];
   private subtitleTimer = 0;
@@ -33,7 +37,7 @@ export class HUD {
 
   constructor() {
     this.root = el('div', 'hud');
-    this.objective.append(el('div', 'label', 'Objective'), this.objectiveText);
+    this.objective.append(this.objectiveLabel, this.objectiveText);
     this.objective.style.opacity = '0';
     this.subtitle.style.opacity = '0';
     this.saveIndicator.style.opacity = '0';
@@ -42,13 +46,21 @@ export class HUD {
     batteryBar.append(this.batteryFill);
     this.noiseBar.append(this.noiseFill);
     this.status.append(
-      el('div', 'hud-meter', [el('span', 'label', 'Torch'), batteryBar]),
-      el('div', 'hud-meter', [el('span', 'label', 'Noise'), this.noiseBar]),
+      el('div', 'hud-meter', [this.torchLabel, batteryBar]),
+      el('div', 'hud-meter', [this.noiseLabel, this.noiseBar]),
     );
     this.status.style.opacity = '0';
     this.mouseHint.style.opacity = '0';
     this.root.append(this.objective, this.status, this.subtitle, this.toasts, this.saveIndicator, this.dot, this.controls, this.mouseHint, this.prompt.root);
     this.root.style.display = 'none';
+  }
+
+  refreshLanguage(): void {
+    this.objectiveLabel.textContent = t('hud.objective');
+    this.torchLabel.textContent = t('hud.torch');
+    this.noiseLabel.textContent = t('hud.noise');
+    this.saveIndicator.lastChild && (this.saveIndicator.lastChild.textContent = t('hud.saving'));
+    this.mouseHint.textContent = t('hud.look');
   }
 
   setVisible(visible: boolean): void {
@@ -83,13 +95,13 @@ export class HUD {
     const bindings = settings.bindings;
     const hint = (code: string, label: string) => el('span', '', [el('span', 'keycap', keyLabel(code)), label]);
     this.controls.replaceChildren(
-      hint(`${bindings.forward}`, 'Move (WASD)'),
-      hint(bindings.run, 'Run'),
-      hint(bindings.crouch, 'Crouch'),
-      hint(bindings.interact, 'Use'),
-      hint(bindings.flashlight, 'Torch'),
-      hint(bindings.inventory, 'Bag'),
-      hint(bindings.journal, 'Journal'),
+      hint(`${bindings.forward}`, t('hud.move')),
+      hint(bindings.run, t('action.run')),
+      hint(bindings.crouch, t('action.crouch')),
+      hint(bindings.interact, t('hud.use')),
+      hint(bindings.flashlight, t('hud.torch')),
+      hint(bindings.inventory, t('hud.bag')),
+      hint(bindings.journal, t('action.journal')),
     );
     this.controls.style.opacity = '1';
     this.controlsTimer = CONTROLS_SHOW_TIME;

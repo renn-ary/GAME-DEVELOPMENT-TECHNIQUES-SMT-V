@@ -1,6 +1,7 @@
 // Player preferences, stored separately from save games so that they outlive any playthrough.
 
 export type QualityLevel = 'low' | 'medium' | 'high';
+export type Language = 'id' | 'en';
 
 export type GameAction =
   | 'forward'
@@ -30,6 +31,7 @@ export const DEFAULT_BINDINGS: Record<GameAction, string> = {
 };
 
 export interface SettingsData {
+  language: Language;
   mouseSensitivity: number;
   invertY: boolean;
   masterVolume: number;
@@ -45,6 +47,7 @@ export interface SettingsData {
 }
 
 export const DEFAULT_SETTINGS: SettingsData = {
+  language: 'id',
   mouseSensitivity: 1,
   invertY: false,
   masterVolume: 0.9,
@@ -77,6 +80,7 @@ export function sanitizeSettings(raw: unknown): SettingsData {
     }
   }
   return {
+    language: data.language === 'en' ? 'en' : 'id',
     mouseSensitivity: inRange(data.mouseSensitivity, 0.2, 3, d.mouseSensitivity),
     invertY: data.invertY === true,
     masterVolume: inRange(data.masterVolume, 0, 1, d.masterVolume),
@@ -123,7 +127,7 @@ export class Settings {
 
   /** Restores the defaults, though not the quality level, which was chosen for this machine. */
   reset(): void {
-    this.update({ ...DEFAULT_SETTINGS, quality: this.data.quality, bindings: { ...DEFAULT_BINDINGS } });
+    this.update({ ...DEFAULT_SETTINGS, language: this.data.language, quality: this.data.quality, bindings: { ...DEFAULT_BINDINGS } });
   }
 
   onChange(listener: (data: SettingsData) => void): () => void {

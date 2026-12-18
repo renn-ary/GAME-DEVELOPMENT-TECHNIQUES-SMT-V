@@ -1,4 +1,5 @@
 import type { ItemDef } from './Item';
+import { t } from '../i18n';
 
 const items: ItemDef[] = [
   {
@@ -79,7 +80,9 @@ const byId = new Map(items.map((item) => [item.id, item]));
 export const ItemDatabase = {
   all: items as readonly ItemDef[],
   get(id: string): ItemDef | undefined {
-    return byId.get(id);
+    const item = byId.get(id);
+    if (!item) return undefined;
+    return { ...item, name: t(`item.${id}.name`, item.name), description: t(`item.${id}.description`, item.description) };
   },
   has(id: string): boolean {
     return byId.has(id);

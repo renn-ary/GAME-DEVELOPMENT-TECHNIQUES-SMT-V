@@ -21,12 +21,14 @@ export function documentContent(doc: DocumentDef): HTMLElement {
 
 export class DocumentUI implements Screen {
   readonly root: HTMLElement;
+  private docId: string;
 
   constructor(
     docId: string,
     private closeKey: string,
     private onClose_: () => void,
   ) {
+    this.docId = docId;
     const doc = DOCUMENTS[docId];
     this.root = el('div', 'screen overlay-screen');
     const panel = el('div', 'panel');
@@ -46,6 +48,11 @@ export class DocumentUI implements Screen {
       ]),
     );
     this.root.append(panel);
+  }
+
+  refreshLanguage(): void {
+    const fresh = new DocumentUI(this.docId, this.closeKey, this.onClose_);
+    this.root.replaceChildren(...Array.from(fresh.root.childNodes));
   }
 
   onKey(code: string): boolean {

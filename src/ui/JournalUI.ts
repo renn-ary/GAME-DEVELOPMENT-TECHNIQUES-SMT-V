@@ -6,6 +6,10 @@ import type { Screen } from './UIManager';
 
 type Tab = 'objectives' | 'documents' | 'map';
 
+import { t } from '../i18n';
+
+function awaitObjectiveText(id: string): string { return t(`objective.${id}`, OBJECTIVES[id] ?? ''); }
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function svg<K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number>): SVGElementTagNameMap[K] {
@@ -45,6 +49,8 @@ export class JournalUI implements Screen {
     this.render();
   }
 
+  refreshLanguage(): void { this.render(); }
+
   onKey(code: string): boolean {
     if (code === this.closeKey) {
       this.onClose_();
@@ -83,7 +89,7 @@ export class JournalUI implements Screen {
       el('div', 'label', 'Current objective'),
       el('p', 'objective-now', objectives.text),
       el('div', 'label', 'Done'),
-      el('div', '', objectives.completed.length ? [...objectives.completed].reverse().map((id) => el('div', 'objective-done', OBJECTIVES[id] ?? '')) : [el('div', 'post-empty', 'Nothing yet.')]),
+      el('div', '', objectives.completed.length ? [...objectives.completed].reverse().map((id) => el('div', 'objective-done', (awaitObjectiveText(id)))) : [el('div', 'post-empty', 'Nothing yet.')]),
     ]);
     pane.dataset.time = String(playtime);
     this.body.replaceChildren(pane);

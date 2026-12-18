@@ -14,6 +14,7 @@ export interface Screen {
   readonly dismissible?: boolean;
   /** Keeps the 3D view visible and clear behind this screen. */
   update?(dt: number): void;
+  refreshLanguage?(): void;
 }
 
 export interface UISound {
@@ -118,6 +119,11 @@ export class UIManager {
 
   update(dt: number): void {
     this.top?.update?.(dt);
+  }
+
+  /** Re-renders active screens without changing the navigation stack. */
+  refreshLanguage(): void {
+    for (const screen of this.stack) screen.refreshLanguage?.();
   }
 
   /** Fades the whole screen to a colour, resolving when it has got there. */

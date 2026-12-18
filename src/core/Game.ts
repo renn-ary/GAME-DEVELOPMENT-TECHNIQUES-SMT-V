@@ -59,6 +59,7 @@ import { InputManager } from "./InputManager";
 import { SceneManager } from "./SceneManager";
 import type { EndingId, Vec3 } from "./Script";
 import { Settings } from "./Settings";
+import { setLanguage } from "../i18n";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
@@ -175,8 +176,13 @@ export class Game {
         this.input.requestPointerLock();
     });
     this.ui.onStackChange = (blocking) => this.handleStackChange(blocking);
+    setLanguage(this.settings.data.language);
     this.settings.onChange((data) => {
       this.audio.applyVolumes(data);
+      setLanguage(data.language);
+      this.ui.refreshLanguage();
+      this.hud.refreshLanguage();
+      if (this.session) this.hud.setObjective(this.session.objectives.text, false);
       this.applyCameraSettings();
       // Settings can be restored before the renderer exists, during loading.
       if (this.post) this.post.brightness = data.brightness;
