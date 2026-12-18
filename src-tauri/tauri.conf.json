@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "",
+        "title": "The Silent Annex",
         "width": 1280,
         "height": 720,
         "resizable": true,
