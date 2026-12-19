@@ -111,7 +111,7 @@ export class SettingsUI implements Screen {
           'div',
           'segmented',
           (['low', 'medium', 'high'] as QualityLevel[]).map((level) =>
-            this.segmentButton(level, data.quality === level, () => this.settings.update({ quality: level })),
+            this.segmentButton(t(`settings.quality.${level}`), data.quality === level, () => this.settings.update({ quality: level })),
           ),
         ),
       ]),

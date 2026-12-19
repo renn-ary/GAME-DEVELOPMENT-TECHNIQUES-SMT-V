@@ -142,7 +142,7 @@ export const archiveRooms: RoomDef[] = [
     interactables: [
       { id: 'pz_archive', kind: 'puzzle', puzzleId: 'archive', pos: [-3.8, 1.3, -11.1], prompt: 'Set the call number', visibleIf: { not: { solved: 'archive' } } },
       doc('rd_archive_guide', 'archive_guide', [-1.4, 1.5, -11.1], 'Read the poster', {
-        actions: [{ say: 'Series, test number and time of recording. So I need to know which recording.' }],
+        actions: [{ say: 'story.say.pz_archive' }],
       }),
       doc('rd_procedure_a', 'procedure_a', [-23.6, 1.5, -11.1], 'Read the clipped sheet'),
       {
@@ -151,7 +151,7 @@ export const archiveRooms: RoomDef[] = [
         pos: [-21.5, 1.35, -11.1],
         prompt: 'Open the coolant valve',
         once: true,
-        actions: [{ set: 'coolant_open' }, { cue: 'valve' }, { say: 'It turns, slowly. Water knocks through the pipes and heads east.' }],
+        actions: [{ set: 'coolant_open' }, { cue: 'valve' }, { say: 'story.say.sw_coolant' }],
       },
       {
         id: 'sw_unbolt_stairs',
@@ -159,7 +159,7 @@ export const archiveRooms: RoomDef[] = [
         pos: [2, 1.25, -7.9],
         prompt: 'Unbolt the service stair',
         once: true,
-        actions: [{ set: 'stairs_open' }, { cue: 'bolt' }, { say: 'Bolted on this side. The stairs climb toward the waiting area.' }],
+        actions: [{ set: 'stairs_open' }, { cue: 'bolt' }, { say: 'story.say.sw_stairs_bolt' }],
       },
       {
         id: 'tr_stairs_up',
@@ -214,7 +214,7 @@ export const archiveRooms: RoomDef[] = [
       pickup('pk_reel', 'test44_reel', [-8, 0.95, -28.8], 'Take the reel', {
         actions: [
           { objective: 'security' },
-          { say: 'G / 44 / 0317. It was sitting out as if someone had just collected it for me.' },
+          { say: 'story.say.pk_reel' },
         ],
       }),
       doc('rd_procedure_b', 'procedure_b', [-7.2, 0.95, -28.8], 'Read the procedure sheet'),
@@ -222,7 +222,7 @@ export const archiveRooms: RoomDef[] = [
         actions: [
           { checkpoint: 'securityKey' },
           { set: 'hush_h2_armed' },
-          { say: 'Security control. Good. And now the room has gone...' },
+          { say: 'story.say.pk_security_key' },
         ],
       }),
       pickup('pk_battery_archive', 'battery', [-19.2, 0.82, -28.6], 'Take the battery', { pose: 'low' }),
@@ -282,7 +282,7 @@ export const archiveRooms: RoomDef[] = [
       },
       { id: 'pz_central', kind: 'puzzle', puzzleId: 'central', pos: [-10.5, 1.3, -3], prompt: 'Open the Annex systems panel' },
       doc('rd_director_final', 'director_final', [-22.2, 1, -3.4], "Read the director's note", {
-        actions: [{ say: 'The generator key is upstairs, in his safe. The date of Test 44, day first.' }],
+        actions: [{ say: 'story.say.rd_director_final' }],
       }),
       doc('rd_procedure_c', 'procedure_c', [-22.2, 1, -2.5], 'Read the procedure sheet'),
       examine('ex_monitors', [-17, 1.6, 0.9], 'Watch the monitors', "Live feeds from the whole building. Nobody's there. And I keep checking anyway.", {
@@ -346,7 +346,7 @@ export const archiveRooms: RoomDef[] = [
           { cue: 'signal:cut' },
           { script: 'signal:cut' },
           { objective: 'leave' },
-          { say: "It stops. For the first time in fourteen months, it stops. There's a door in the west wall." },
+          { say: 'story.say.sw_cut_power' },
         ],
       },
       {

@@ -10,11 +10,15 @@ import type { PropBuilder } from './PropBuilder';
 const num = (value: unknown, fallback: number): number => (typeof value === 'number' ? value : fallback);
 
 function screen(b: PropBuilder, kind: 'terminal' | 'scope' | 'status', seed = 1): THREE.Material {
-  return b.materials.customMaterial(`screen:${kind}:${seed}`, () => {
-    const material = new THREE.MeshBasicMaterial({ map: b.materials.track(screenTexture(kind, seed)) });
-    material.color.setScalar(1.5);
-    return material;
-  });
+  return b.materials.localizedDecal(
+    `screen:${kind}:${seed}`,
+    (map) => {
+      const material = new THREE.MeshBasicMaterial({ map });
+      material.color.setScalar(1.5);
+      return material;
+    },
+    () => screenTexture(kind, seed),
+  );
 }
 
 /** A beige 1980s terminal with a keyboard. */

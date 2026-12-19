@@ -1,4 +1,5 @@
 import { InventorySystem } from '../inventory/InventorySystem';
+import { t } from '../i18n';
 import { ItemDatabase } from '../inventory/ItemDatabase';
 import { JournalManager } from '../progression/JournalManager';
 import { ObjectiveManager } from '../progression/ObjectiveManager';
@@ -186,7 +187,7 @@ export class GameSession implements PuzzleHost {
     const item = ItemDatabase.get(itemId);
     if (!item || !this.inventory.has(itemId)) return { used: false };
     if (itemId === 'battery') {
-      if (this.battery >= 100) return { used: false, text: 'The torch is already fully charged.' };
+      if (this.battery >= 100) return { used: false, text: t('item.use.batteryFull') };
       this.battery = Math.min(100, this.battery + BATTERY_ITEM_CHARGE);
       this.inventory.remove(itemId);
       this.bus.emit('item:used', { itemId });
@@ -196,7 +197,7 @@ export class GameSession implements PuzzleHost {
       this.journal.discover(item.docId);
       return { used: true, docId: item.docId };
     }
-    return { used: false, text: 'It has to be used on the right thing, out in the building.' };
+    return { used: false, text: t('item.use.cannotUseHere') };
   }
 
   updateFlashlight(dt: number, on: boolean): void {
@@ -233,7 +234,10 @@ export class GameSession implements PuzzleHost {
     return {
       version: SAVE_VERSION,
       savedAt: Date.now(),
-      label: this.room(this.checkpoint.room)?.name ?? 'Unknown location',
+      label: (() => {
+        const r = this.room(this.checkpoint.room);
+        return r ? t(`room.${r.id}`, r.name) : t('room.unknown');
+      })(),
       playtime: this.playtime,
       checkpoint: this.checkpoint,
       flags: [...this.flags],

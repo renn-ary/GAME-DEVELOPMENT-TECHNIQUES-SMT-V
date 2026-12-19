@@ -1,12 +1,13 @@
+import { t } from '../i18n';
 import { SAVE_SLOTS, type SaveManager, type SaveSlot } from '../saving/SaveManager';
 import { button, el, formatDate, formatTime } from './dom';
 import type { Screen } from './UIManager';
 
-const SLOT_NAMES: Record<SaveSlot, string> = {
-  auto: 'Autosave',
-  slot1: 'Log 1',
-  slot2: 'Log 2',
-  slot3: 'Log 3',
+const SLOT_KEYS: Record<SaveSlot, string> = {
+  auto: 'save.slot.auto',
+  slot1: 'save.slot.slot1',
+  slot2: 'save.slot.slot2',
+  slot3: 'save.slot.slot3',
 };
 
 export class SaveLoadUI implements Screen {
@@ -14,12 +15,21 @@ export class SaveLoadUI implements Screen {
 
   /** In save mode, the autosave slot is hidden. In load mode, empty slots are disabled. */
   constructor(
-    mode: 'save' | 'load',
-    saves: SaveManager,
-    onChoose: (slot: SaveSlot) => void,
-    onBack: () => void,
+    private mode: 'save' | 'load',
+    private saves: SaveManager,
+    private onChoose: (slot: SaveSlot) => void,
+    private onBack: () => void,
   ) {
     this.root = el('div', 'screen overlay-screen');
+    this.render();
+  }
+
+  refreshLanguage(): void {
+    this.render();
+  }
+
+  private render(): void {
+    const { mode, saves, onChoose, onBack } = this;
     const panel = el('div', 'panel');
     panel.style.width = 'min(640px, 100%)';
     const slots = mode === 'save' ? SAVE_SLOTS.filter((slot) => slot !== 'auto') : SAVE_SLOTS;
@@ -27,9 +37,12 @@ export class SaveLoadUI implements Screen {
 
     const rows = slots.map((slot) => {
       const summary = summaries.find((entry) => entry.slot === slot);
+      const place = summary
+        ? (summary.room ? t(`room.${summary.room}`, summary.label) : summary.label)
+        : t('save.empty');
       const row = el('button', 'slot', [
-        el('span', 'slot-name', SLOT_NAMES[slot]),
-        el('span', 'slot-place', summary ? summary.label : 'Empty'),
+        el('span', 'slot-name', t(SLOT_KEYS[slot])),
+        el('span', 'slot-place', place),
         el('span', 'slot-meta', summary ? `${formatDate(summary.savedAt)} · ${formatTime(summary.playtime)}` : ''),
       ], { type: 'button', 'data-nav': true });
       row.disabled = mode === 'load' && !summary;
@@ -39,12 +52,12 @@ export class SaveLoadUI implements Screen {
 
     panel.append(
       el('div', 'panel-header', [
-        el('h2', 'panel-title', mode === 'save' ? 'Record a Log' : 'Load Game'),
-        el('span', 'label', mode === 'save' ? 'Dictation recorder' : ''),
+        el('h2', 'panel-title', t(mode === 'save' ? 'save.title.save' : 'save.title.load')),
+        el('span', 'label', mode === 'save' ? t('save.subtitle.save') : ''),
       ]),
       el('div', 'panel-body', [el('div', 'slot-list', rows)]),
-      el('div', 'panel-footer', [el('span', 'key-hint'), button('text-button', 'Back', onBack)]),
+      el('div', 'panel-footer', [el('span', 'key-hint'), button('text-button', t('menu.back'), onBack)]),
     );
-    this.root.append(panel);
+    this.root.replaceChildren(panel);
   }
 }

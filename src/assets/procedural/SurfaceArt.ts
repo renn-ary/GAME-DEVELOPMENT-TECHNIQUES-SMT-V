@@ -2,6 +2,7 @@
 // clock faces and CRT screens. All of it is original and generated at load time.
 
 import * as THREE from 'three';
+import { t } from '../../i18n';
 import { createRng } from './Noise';
 
 const SERIF = '"Cormorant Garamond", Georgia, serif';
@@ -73,11 +74,24 @@ export function posterTexture(title: string, seed = 5): THREE.CanvasTexture {
   ctx.font = `600 42px ${SANS}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(title, 256, 74);
+  ctx.fillText(t(`sign.poster.${title}`, title), 256, 74);
   ctx.fillStyle = '#2b2720';
   ctx.textAlign = 'left';
   ctx.font = `26px ${MONO}`;
-  const lines = ['SERIES / TEST No. / TIME', '', 'A  Acoustic', 'B  Bioacoustic', 'G  Geophonic', 'S  Structural', '', 'Time of recording:', 'use the time the', 'recording STOPPED.', '', 'e.g.  S / 07 / 1430'];
+  const lines = [
+    t('art.poster.header'),
+    '',
+    t('art.poster.a'),
+    t('art.poster.b'),
+    t('art.poster.g'),
+    t('art.poster.s'),
+    '',
+    t('art.poster.time1'),
+    t('art.poster.time2'),
+    t('art.poster.time3'),
+    '',
+    t('art.poster.example'),
+  ];
   lines.forEach((line, i) => ctx.fillText(line, 44, 170 + i * 40));
   ageSurface(ctx, 512, 700, seed, 1.1);
   return toTexture(canvas);
@@ -93,11 +107,11 @@ export function noticeboardTexture(): THREE.CanvasTexture {
     ctx.fillRect(rng() * 1024, rng() * 640, 2 + rng() * 3, 2 + rng() * 3);
   }
   const notes = [
-    { x: 110, y: 120, w: 240, h: 320, title: 'PROTOCOL H', lines: 7, tint: '#cfc6ac', r: -0.03 },
-    { x: 410, y: 90, w: 230, h: 300, title: 'BULLETIN 212', lines: 8, tint: '#bfb79d', r: 0.02 },
-    { x: 700, y: 110, w: 190, h: 140, title: 'ROAD', lines: 3, tint: '#c8b57c', r: 0.05 },
-    { x: 710, y: 310, w: 220, h: 180, title: 'CANTEEN', lines: 4, tint: '#c3bca6', r: -0.05 },
-    { x: 420, y: 440, w: 170, h: 130, title: 'LOST: HEADSETS', lines: 2, tint: '#b6ad92', r: 0.03 },
+    { x: 110, y: 120, w: 240, h: 320, title: t('art.board.protocol'), lines: 7, tint: '#cfc6ac', r: -0.03 },
+    { x: 410, y: 90, w: 230, h: 300, title: t('art.board.bulletin'), lines: 8, tint: '#bfb79d', r: 0.02 },
+    { x: 700, y: 110, w: 190, h: 140, title: t('art.board.road'), lines: 3, tint: '#c8b57c', r: 0.05 },
+    { x: 710, y: 310, w: 220, h: 180, title: t('art.board.canteen'), lines: 4, tint: '#c3bca6', r: -0.05 },
+    { x: 420, y: 440, w: 170, h: 130, title: t('art.board.headsets'), lines: 2, tint: '#b6ad92', r: 0.03 },
   ];
   for (const note of notes) {
     ctx.save();
@@ -171,9 +185,9 @@ export function muralTexture(): THREE.CanvasTexture {
   ctx.fillStyle = 'rgba(232,218,180,0.92)';
   ctx.font = `600 62px ${SERIF}`;
   ctx.textAlign = 'center';
-  ctx.fillText('HOLLIN RIDGE INSTITUTE', width / 2, 84);
+  ctx.fillText(t('art.mural.title'), width / 2, 84);
   ctx.font = `italic 34px ${SERIF}`;
-  ctx.fillText('That which is heard is kept', width / 2, 128);
+  ctx.fillText(t('art.mural.motto'), width / 2, 128);
   ageSurface(ctx, width, height, 1961, 1.4);
   return toTexture(canvas);
 }
@@ -192,14 +206,14 @@ export function plaqueTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#21180a';
   ctx.textAlign = 'center';
   ctx.font = `600 34px ${SERIF}`;
-  ctx.fillText('HOLLIN RIDGE INSTITUTE', 256, 74);
-  ctx.fillText('OF ACOUSTIC SCIENCE', 256, 114);
+  ctx.fillText(t('art.plaque.line1'), 256, 74);
+  ctx.fillText(t('art.plaque.line2'), 256, 114);
   ctx.font = `italic 28px ${SERIF}`;
-  ctx.fillText('"That which is heard is kept."', 256, 170);
+  ctx.fillText(t('art.plaque.motto'), 256, 170);
   ctx.font = `600 54px ${SERIF}`;
-  ctx.fillText('1961', 256, 244);
+  ctx.fillText(t('art.plaque.year'), 256, 244);
   ctx.font = `22px ${SERIF}`;
-  ctx.fillText('first opened its doors', 256, 278);
+  ctx.fillText(t('art.plaque.opened'), 256, 278);
   ageSurface(ctx, 512, 320, 44, 0.8);
   return toTexture(canvas);
 }
@@ -262,8 +276,8 @@ export function screenTexture(kind: 'terminal' | 'scope' | 'status', seed = 1): 
     ctx.textBaseline = 'top';
     const lines =
       kind === 'status'
-        ? ['SYS 15-10-86 03:17', 'SEAL   DISENGAGED', 'GAIN   MAX', 'CARRIER 2.4 MHZ', '', '> _']
-        : ['HOLLIN RIDGE NET', 'AUX POWER', '----------------', 'STAFF ON SITE: 41', 'STAFF OUT:     0', '', '> _'];
+        ? [t('art.crt.status.0'), t('art.crt.status.1'), t('art.crt.status.2'), t('art.crt.status.3'), '', '> _']
+        : [t('art.crt.term.0'), t('art.crt.term.1'), '----------------', t('art.crt.term.3'), t('art.crt.term.4'), '', '> _'];
     lines.forEach((line, i) => ctx.fillText(line, 12, 14 + i * 24));
   }
   for (let y = 0; y < 192; y += 3) {

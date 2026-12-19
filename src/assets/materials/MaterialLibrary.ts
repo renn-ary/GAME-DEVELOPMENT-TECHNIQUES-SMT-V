@@ -121,6 +121,10 @@ export class MaterialLibrary {
   private grimeTexture: THREE.DataTexture;
   private owned: { dispose(): void }[] = [];
   private custom = new Map<string, THREE.Material>();
+  private localizedTextures: Array<{
+    material: THREE.MeshStandardMaterial | THREE.MeshBasicMaterial;
+    build: () => THREE.Texture;
+  }> = [];
 
   constructor(
     private textureSize: number,
@@ -220,6 +224,36 @@ export class MaterialLibrary {
     return material;
   }
 
+  /** Shares a one-off material whose texture contains localized text and can be refreshed at runtime. */
+  localizedDecal<T extends THREE.MeshStandardMaterial | THREE.MeshBasicMaterial>(
+    key: string,
+    createMaterial: (texture: THREE.Texture) => T,
+    buildTexture: () => THREE.Texture,
+  ): T {
+    let material = this.custom.get(key) as T | undefined;
+    if (!material) {
+      const texture = buildTexture();
+      texture.anisotropy = this.anisotropy;
+      material = createMaterial(texture);
+      this.custom.set(key, material);
+      this.owned.push(material);
+      this.localizedTextures.push({ material, build: buildTexture });
+    }
+    return material;
+  }
+
+  /** Rebuilds localized 3D textures when the language changes and disposes obsolete GPU textures. */
+  refreshLanguage(): void {
+    for (const entry of this.localizedTextures) {
+      const previous = entry.material.map;
+      const next = entry.build();
+      next.anisotropy = this.anisotropy;
+      entry.material.map = next;
+      entry.material.needsUpdate = true;
+      if (previous) previous.dispose();
+    }
+  }
+
   /** Lets callers hand over textures and materials made elsewhere, to be disposed of together. */
   track<T extends { dispose(): void }>(resource: T): T {
     this.owned.push(resource);
@@ -227,6 +261,10 @@ export class MaterialLibrary {
   }
 
   dispose(): void {
+    for (const entry of this.localizedTextures) {
+      entry.material.map?.dispose();
+    }
+    this.localizedTextures = [];
     for (const resource of this.owned) resource.dispose();
     this.owned = [];
     this.materials.clear();

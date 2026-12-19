@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import type { GameSession } from '../core/GameSession';
+import { t } from '../i18n';
 import type { Interactable, InteractionPose } from '../interaction/Interactable';
 import {
   doorPrompt,
@@ -42,7 +43,9 @@ export class DefInteractable implements Interactable {
   }
 
   prompt(): string {
-    return this.def.prompt;
+    if (this.def.kind === 'post') return t('interaction.prompt.post');
+    if (this.def.kind === 'recorder') return t('interaction.prompt.recorder');
+    return t(`interactable.${this.def.id}.prompt`, this.def.prompt);
   }
 
   isBlocked(session: GameSession): boolean {

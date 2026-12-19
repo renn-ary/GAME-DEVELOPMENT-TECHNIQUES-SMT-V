@@ -1,4 +1,4 @@
-import { onLanguageChange, translateText } from '../i18n';
+import { getLanguage, onLanguageChange, t, translateText } from '../i18n';
 
 const localizedNodes = new Map<Text, string>();
 onLanguageChange(() => {
@@ -43,27 +43,31 @@ export function button(className: string, text: string, onClick: () => void, dis
   return element;
 }
 
-const KEY_NAMES: Record<string, string> = {
+const KEY_LABELS: Record<string, string> = {
   ShiftLeft: 'L Shift',
   ShiftRight: 'R Shift',
   ControlLeft: 'L Ctrl',
   ControlRight: 'R Ctrl',
   AltLeft: 'L Alt',
   AltRight: 'R Alt',
-  Space: 'Space',
   Escape: 'Esc',
   Tab: 'Tab',
   Enter: 'Enter',
   Backspace: 'Bksp',
-  ArrowUp: 'Up',
-  ArrowDown: 'Down',
-  ArrowLeft: 'Left',
-  ArrowRight: 'Right',
+};
+
+const KEY_TRANSLATIONS: Record<string, string> = {
+  Space: 'key.Space',
+  ArrowUp: 'key.Up',
+  ArrowDown: 'key.Down',
+  ArrowLeft: 'key.Left',
+  ArrowRight: 'key.Right',
 };
 
 /** Turns a code such as "KeyE" into the label a player expects to see, such as "E". */
 export function keyLabel(code: string): string {
-  if (KEY_NAMES[code]) return KEY_NAMES[code];
+  if (KEY_TRANSLATIONS[code]) return t(KEY_TRANSLATIONS[code]);
+  if (KEY_LABELS[code]) return KEY_LABELS[code];
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
   if (code.startsWith('Numpad')) return `Num ${code.slice(6)}`;
@@ -82,5 +86,6 @@ export function formatTime(seconds: number): string {
 export function formatDate(timestamp: number): string {
   if (!timestamp) return '';
   const date = new Date(timestamp);
-  return `${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  const locale = getLanguage() === 'id' ? 'id-ID' : 'en-GB';
+  return `${date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} ${date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`;
 }

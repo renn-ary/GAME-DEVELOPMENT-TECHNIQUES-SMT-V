@@ -17,9 +17,9 @@ import { createCharacter, type CharacterRig } from "../player/PlayerCharacter";
 import { PlayerController } from "../player/PlayerController";
 import { DOCUMENTS } from "../progression/content/documents";
 import {
-  ANSWER_LINES,
-  ENDINGS,
-  INTRO_CARDS,
+  getAnswerLines,
+  getEndingText,
+  getIntroCards,
 } from "../progression/content/endings";
 import { Atmosphere } from "../rendering/Atmosphere";
 import { LightingManager } from "../rendering/LightingManager";
@@ -59,7 +59,7 @@ import { InputManager } from "./InputManager";
 import { SceneManager } from "./SceneManager";
 import type { EndingId, Vec3 } from "./Script";
 import { Settings } from "./Settings";
-import { setLanguage } from "../i18n";
+import { setLanguage, t } from "../i18n";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
@@ -182,6 +182,7 @@ export class Game {
       setLanguage(data.language);
       this.ui.refreshLanguage();
       this.hud.refreshLanguage();
+      if (this.materials) this.materials.refreshLanguage();
       if (this.session) this.hud.setObjective(this.session.objectives.text, false);
       this.applyCameraSettings();
       // Settings can be restored before the renderer exists, during loading.
@@ -202,8 +203,8 @@ export class Game {
       console.error(error);
       loading.showError(
         error instanceof Error && /webgl/i.test(error.message)
-          ? "This game needs WebGL 2, which your browser or graphics driver could not provide. Try updating your browser or enabling hardware acceleration."
-          : "Something went wrong while building the facility. Reloading the page may help. The browser console has the details.",
+          ? t("loading.errorWebgl")
+          : t("loading.errorGeneric"),
       );
       return;
     }
@@ -215,16 +216,16 @@ export class Game {
   private async loadEverything(
     progress: (fraction: number, note: string) => Promise<void>,
   ): Promise<void> {
-    await progress(0.02, "Loading type");
+    await progress(0.02, t("loading.fonts"));
     await this.loadFonts();
 
-    await progress(0.05, "Starting renderer");
+    await progress(0.05, t("loading.renderer"));
     const quality = this.settings.data.quality;
     this.renderer = new Renderer(this.canvas, quality);
     this.renderer.setQuality(quality, this.settings.data.renderScale);
     const profile = QUALITY_PROFILES[quality];
 
-    await progress(0.08, "Starting physics");
+    await progress(0.08, t("loading.physics"));
     this.physics = await PhysicsWorld.create();
     this.collision = new CollisionManager(this.physics);
 
@@ -236,7 +237,7 @@ export class Game {
     const ids = this.materials.ids;
     for (let i = 0; i < ids.length; i++) {
       if (i % 3 === 0)
-        await progress(0.1 + (i / ids.length) * 0.4, "Painting surfaces");
+        await progress(0.1 + (i / ids.length) * 0.4, t("loading.surfaces"));
       this.materials.get(ids[i]);
     }
 
@@ -247,11 +248,11 @@ export class Game {
       builtRooms++;
       await progress(
         0.5 + (builtRooms / LEVEL.rooms.length) * 0.3,
-        `Building ${step.value}`,
+        t("loading.building", { room: t(`room.${step.value}`, step.value) }),
       );
     }
 
-    await progress(0.82, "Lighting the building");
+    await progress(0.82, t("loading.lighting"));
     const scene = this.sceneManager.scene;
     this.lighting = new LightingManager(scene, profile, (condition) =>
       this.session.check(condition),
@@ -263,7 +264,7 @@ export class Game {
     }
     this.sceneManager.createEnvironment(this.renderer.three);
 
-    await progress(0.86, "Dressing the protagonist");
+    await progress(0.86, t("loading.protagonist"));
     this.rig = createCharacter(this.materials);
     scene.add(this.rig.root);
     this.animation = new PlayerAnimation(this.rig);
@@ -321,16 +322,16 @@ export class Game {
     );
     this.post.brightness = this.settings.data.brightness;
 
-    await progress(0.9, "Wiring the cameras");
+    await progress(0.9, t("loading.cameras"));
     this.feeds = new SecurityFeeds(this.renderer.three, this.feedViews());
     this.feeds.attachMonitors(this.sceneManager.room("security").feedMonitors);
 
-    await progress(0.93, "Cataloguing the inventory");
+    await progress(0.93, t("loading.inventory"));
     this.inspector = new ItemInspector(this.renderer.three, this.materials);
     for (const item of ItemDatabase.all) this.inspector.icon(item.id);
 
     // Compiling every shader now avoids a stutter the first time each room comes into view.
-    await progress(0.96, "Warming up");
+    await progress(0.96, t("loading.warming"));
     this.physics.step();
     this.bindSession(this.session);
     this.sceneManager.showEverything();
@@ -525,8 +526,8 @@ private menuActions() {
     }
     this.ui.open(
       new ConfirmScreen(
-        "Start again from the beginning? Your saved logs are kept, but the autosave will be replaced as soon as you reach a checkpoint.",
-        "Begin",
+        () => t("confirm.newGame.message"),
+        () => t("confirm.newGame.confirm"),
         () => void this.startNewGame(),
         () => this.ui.close(),
       ),
@@ -561,8 +562,8 @@ private menuActions() {
     if (quality !== this.qualityOnOpen) {
       this.ui.open(
         new ConfirmScreen(
-          "Changing graphics quality rebuilds every texture, so the page has to reload. Unsaved progress since your last checkpoint will be lost.",
-          "Reload Now",
+          () => t("confirm.quality.message"),
+          () => t("confirm.quality.confirm"),
           () => window.location.reload(),
           () => this.ui.close(),
         ),
@@ -604,7 +605,7 @@ private menuActions() {
     this.audio.stopMusic(1.5);
     this.audio.setAmbience("wind", 1.5);
     this.ui.open(
-      new CardSequence(INTRO_CARDS, () => {
+      new CardSequence(getIntroCards(), () => {
         this.ui.closeAll();
         void this.beginPlay(true);
       }),
@@ -618,8 +619,8 @@ private menuActions() {
       this.audio.play("ui:error", { ignoreSilence: true });
       this.ui.open(
         new ConfirmScreen(
-          `That save could not be loaded. ${result.error}.`,
-          "OK",
+          t("save.loadFailed", { error: result.error }),
+          () => t("common.ok"),
           () => this.ui.close(),
           () => this.ui.close(),
         ),
@@ -642,7 +643,7 @@ private menuActions() {
     this.audio.startMusic(0.35);
     await this.beginPlay(false);
     if (result.recovered)
-      this.hud.toast("The main save was damaged, so the backup was loaded.");
+      this.hud.toast(t("save.backupLoaded"));
   }
 
   private placePlayer(
@@ -704,9 +705,9 @@ private menuActions() {
     this.hud.toast(
       ok
         ? this.storage.persistent
-          ? "Log recorded"
-          : "Log recorded for this session only"
-        : "The save failed. Browser storage may be full.",
+          ? t("save.recorded")
+          : t("save.recordedSession")
+        : t("save.failed"),
     );
   }
 
@@ -731,8 +732,8 @@ private menuActions() {
           this.audio.play("ui:select", { ignoreSilence: true });
           this.ui.open(
             new ConfirmScreen(
-              "Return to the title screen? Anything since your last checkpoint will be lost.",
-              "Quit",
+              () => t("confirm.quitTitle.message"),
+              () => t("confirm.quitTitle.confirm"),
               () => void this.quitToMenu(),
               () => this.ui.close(),
             ),
@@ -922,7 +923,7 @@ private menuActions() {
     await wait(1.6);
     this.inputLocks--;
     await this.ui.fadeTo(0, 1.4);
-    this.hud.say("...I was on the floor. How long was I on the floor?", 4);
+    this.hud.say("story.caught.wake", 4);
   }
 
   /** The story's turning point: the footage plays across every monitor, before the transcript. */
@@ -968,7 +969,7 @@ private menuActions() {
     }
 
     this.hud.setVisible(false);
-    const text = ENDINGS[ending];
+    const text = getEndingText(ending);
     const documentsTotal = Object.keys(DOCUMENTS).length;
     this.ui.replaceAll(
       new EndingScreen(
@@ -1000,7 +1001,7 @@ private menuActions() {
     this.post.silence = 0.5;
     this.hud.clearSubtitles();
     await wait(2.4);
-    for (const line of ANSWER_LINES) {
+    for (const line of getAnswerLines()) {
       this.audio.play("radio:whisper", { ignoreSilence: true, volume: 0.28 });
       this.hud.say(line, Math.max(3.2, line.length * 0.075));
       await wait(Math.max(3.2, line.length * 0.075) + 0.4);

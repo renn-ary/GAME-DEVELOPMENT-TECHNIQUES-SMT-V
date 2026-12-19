@@ -1,5 +1,6 @@
 // Loading screen, opening text cards and the ending sequences.
 
+import { t } from '../i18n';
 import { button, el, formatTime } from './dom';
 import type { Screen } from './UIManager';
 
@@ -52,10 +53,14 @@ export class CardSequence implements Screen {
     private onDone: () => void,
     private allowSkip = true,
   ) {
-    this.skipLabel = el('div', 'card-skip', allowSkip ? 'Press any key to continue' : '');
+    this.skipLabel = el('div', 'card-skip', allowSkip ? t('ending.skip') : '');
     this.root = el('div', 'screen card-screen', [this.text, this.skipLabel]);
     this.root.addEventListener('click', () => this.advance());
     this.text.style.opacity = '0';
+  }
+
+  refreshLanguage(): void {
+    if (this.allowSkip) this.skipLabel.textContent = t('ending.skip');
   }
 
   onOpen(): void {
@@ -105,20 +110,34 @@ export class EndingScreen implements Screen {
   readonly root: HTMLElement;
   readonly dismissible = false;
 
-  constructor(title: string, lines: string[], stats: EndingStats, onExit: () => void) {
+  constructor(
+    private title: string,
+    private lines: string[],
+    private stats: EndingStats,
+    private onExit: () => void,
+  ) {
     this.root = el('div', 'screen card-screen');
+    this.render();
+  }
+
+  refreshLanguage(): void {
+    this.render();
+  }
+
+  private render(): void {
+    const { title, lines, stats, onExit } = this;
     const text = el('div', 'card-text', [
       el('span', 'small', title),
       ...lines.map((line) => el('p', '', line)),
       el('div', 'ending-stats', [
-        el('div', '', ['Time', el('b', '', formatTime(stats.time))]),
-        el('div', '', ['Documents', el('b', '', `${stats.documents} of ${stats.documentsTotal}`)]),
-        el('div', '', ['Ending', el('b', '', stats.label)]),
+        el('div', '', [t('ending.time'), el('b', '', formatTime(stats.time))]),
+        el('div', '', [t('ending.documents'), el('b', '', t('ending.documentsValue', { found: stats.documents, total: stats.documentsTotal }))]),
+        el('div', '', [t('ending.ending'), el('b', '', stats.label)]),
       ]),
     ]);
-    const exit = button('text-button', 'Return to Title', onExit);
+    const exit = button('text-button', t('ending.returnTitle'), onExit);
     exit.style.marginTop = '30px';
     text.append(exit);
-    this.root.append(text);
+    this.root.replaceChildren(text);
   }
 }

@@ -20,6 +20,9 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<st
 
 export class JournalUI implements Screen {
   readonly root: HTMLElement;
+  private titleEl: HTMLElement;
+  private closeHintText: Text;
+  private closeBtn: HTMLButtonElement;
   private body = el('div', 'journal-body');
   private tabs = el('div', 'journal-tabs');
   private tab: Tab = 'objectives';
@@ -34,13 +37,16 @@ export class JournalUI implements Screen {
   ) {
     this.floor = session.room().floorY === 0 ? 0 : -14;
     this.root = el('div', 'screen overlay-screen');
+    this.titleEl = el('h2', 'panel-title', t('journal.title'));
+    this.closeHintText = document.createTextNode(t('common.close'));
+    this.closeBtn = button('text-button', t('common.close'), () => this.onClose_());
     const panel = el('div', 'panel journal-panel');
     panel.append(
-      el('div', 'panel-header', [el('h2', 'panel-title', 'Journal'), this.tabs]),
+      el('div', 'panel-header', [this.titleEl, this.tabs]),
       this.body,
       el('div', 'panel-footer', [
-        el('span', 'key-hint', [el('span', 'keycap', keyLabel(closeKey)), 'Close']),
-        button('text-button', 'Close', () => this.onClose_()),
+        el('span', 'key-hint', [el('span', 'keycap', keyLabel(closeKey)), this.closeHintText]),
+        this.closeBtn,
       ]),
     );
     this.root.append(panel);
@@ -49,7 +55,12 @@ export class JournalUI implements Screen {
     this.render();
   }
 
-  refreshLanguage(): void { this.render(); }
+  refreshLanguage(): void {
+    this.titleEl.textContent = t('journal.title');
+    this.closeHintText.textContent = t('common.close');
+    this.closeBtn.textContent = t('common.close');
+    this.render();
+  }
 
   onKey(code: string): boolean {
     if (code === this.closeKey) {
@@ -67,9 +78,9 @@ export class JournalUI implements Screen {
 
   private render(): void {
     const labels: [Tab, string][] = [
-      ['objectives', 'Objective'],
-      ['documents', 'Documents'],
-      ['map', 'Map'],
+      ['objectives', t('journal.tab.objectives')],
+      ['documents', t('journal.tab.documents')],
+      ['map', t('journal.tab.map')],
     ];
     this.tabs.replaceChildren(
       ...labels.map(([tab, label]) => {
@@ -86,10 +97,10 @@ export class JournalUI implements Screen {
   private renderObjectives(): void {
     const { objectives, playtime } = this.session;
     const pane = el('div', 'doc-pane', [
-      el('div', 'label', 'Current objective'),
+      el('div', 'label', t('journal.currentObjective')),
       el('p', 'objective-now', objectives.text),
-      el('div', 'label', 'Done'),
-      el('div', '', objectives.completed.length ? [...objectives.completed].reverse().map((id) => el('div', 'objective-done', (awaitObjectiveText(id)))) : [el('div', 'post-empty', 'Nothing yet.')]),
+      el('div', 'label', t('journal.done')),
+      el('div', '', objectives.completed.length ? [...objectives.completed].reverse().map((id) => el('div', 'objective-done', (awaitObjectiveText(id)))) : [el('div', 'post-empty', t('journal.nothingYet'))]),
     ]);
     pane.dataset.time = String(playtime);
     this.body.replaceChildren(pane);
@@ -130,17 +141,17 @@ export class JournalUI implements Screen {
 
     const pane = el('div', 'map-pane');
     const controls = el('div', 'inv-actions', [
-      button('text-button', 'Ground Floor', () => {
+      button('text-button', t('journal.floor.ground'), () => {
         this.floor = 0;
         this.playSound('ui:select');
         this.renderMap();
       }),
-      button('text-button', 'Level C', () => {
+      button('text-button', t('journal.floor.levelC'), () => {
         this.floor = -14;
         this.playSound('ui:select');
         this.renderMap();
       }),
-      el('span', 'key-hint', hasPlan ? 'Floor plan from the records room' : 'Only showing where you have been. A floor plan might help.'),
+      el('span', 'key-hint', hasPlan ? t('journal.map.hasPlan') : t('journal.map.noPlan')),
     ]);
     controls.style.alignItems = 'center';
     (controls.children[floor === 0 ? 0 : 1] as HTMLElement).style.borderColor = 'var(--accent)';
@@ -168,7 +179,7 @@ export class JournalUI implements Screen {
         );
         if (x1 - x0 > 5 && z1 - z0 > 2.6) {
           const label = svg('text', { class: 'map-label', x: (x0 + x1) / 2, y: (z0 + z1) / 2 + 0.3 });
-          label.textContent = room.name.replace(', Level C', '');
+          label.textContent = t(`room.${room.id}`, room.name).replace(', Level C', '');
           map.append(label);
         }
       }

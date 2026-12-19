@@ -1,4 +1,5 @@
 import type { Action, PuzzleId } from '../core/Script';
+import { t } from '../i18n';
 import { ArchivePuzzle } from './ArchivePuzzle';
 import { CentralSystemPuzzle } from './CentralSystemPuzzle';
 import { ElectricalPuzzle, type BreakerId, type EnergiseResult } from './ElectricalPuzzle';
@@ -17,27 +18,27 @@ export interface PuzzleHost {
 
 const ELECTRICAL_MESSAGES: Record<EnergiseResult, string> = {
   solved: '',
-  'no-fuse': 'Nothing. Socket F3 is empty.',
-  short: "The west bus is shorted. That tag wasn't a suggestion.",
-  backfeed: 'Main and reserve fighting each other. Aune warned about that.',
-  'no-feed': "No feed. The reserve line is dead, so it has to come through main.",
-  'no-load': 'Main holds, but no load. Nothing reaches the research wing.',
+  'no-fuse': 'puzzle.electrical.say.no-fuse',
+  short: 'puzzle.electrical.say.short',
+  backfeed: 'puzzle.electrical.say.backfeed',
+  'no-feed': 'puzzle.electrical.say.no-feed',
+  'no-load': 'puzzle.electrical.say.no-load',
 };
 
 const CENTRAL_MESSAGES: Record<CentralResult, string> = {
   ok: '',
-  'no-key': 'The generator needs an ignition key. Empty keyway.',
-  'no-power': 'No power on that circuit.',
-  'fault-overtemp': 'GENERATOR TRIP: JACKET OVERTEMP. It ran dry. No coolant reaching it.',
-  'fault-airflow': 'DAMPER FAULT: AIRFLOW DETECTED. They will not seat against moving air.',
-  'fault-no-power': 'DAMPER FAULT: NO SUPPLY. The motors have nothing to run on.',
-  'fault-unsealed': 'INTERLOCK: CHAMBER UNSEALED. The door will not release.',
+  'no-key': 'puzzle.central.say.no-key',
+  'no-power': 'puzzle.central.say.no-power',
+  'fault-overtemp': 'puzzle.central.say.fault-overtemp',
+  'fault-airflow': 'puzzle.central.say.fault-airflow',
+  'fault-no-power': 'puzzle.central.say.fault-no-power',
+  'fault-unsealed': 'puzzle.central.say.fault-unsealed',
 };
 
 const ARCHIVE_HINTS: Record<number, string> = {
-  2: "It wants a catalogue number. There's a filing guide on the corridor wall.",
-  4: 'The series and test number should be on the Test 44 log, in the observation room.',
-  6: "The time of recording. When did it stop? Every clock in this place can tell me that.",
+  2: 'puzzle.archive.hint.2',
+  4: 'puzzle.archive.hint.4',
+  6: 'puzzle.archive.hint.6',
 };
 
 export class PuzzleManager {
@@ -75,7 +76,7 @@ export class PuzzleManager {
     const wasSolved = puzzle.solved;
     const ok = puzzle.enter(code);
     if (ok && !wasSolved) this.host.puzzleSolved(id);
-    if (!ok) this.host.puzzleFailed(id, 'The light stays red.');
+    if (!ok) this.host.puzzleFailed(id, t('puzzle.keypad.failSay'));
     return ok;
   }
 
@@ -98,7 +99,7 @@ export class PuzzleManager {
   energise(): EnergiseResult {
     const result = this.electrical.energise();
     if (result === 'solved') this.host.puzzleSolved('electrical');
-    else this.host.puzzleFailed('electrical', ELECTRICAL_MESSAGES[result]);
+    else this.host.puzzleFailed('electrical', t(ELECTRICAL_MESSAGES[result]));
     this.host.puzzleChanged('electrical');
     return result;
   }
@@ -115,7 +116,7 @@ export class PuzzleManager {
     const ok = this.archive.pull();
     if (ok && !wasSolved) this.host.puzzleSolved('archive');
     if (!ok) {
-      this.host.puzzleFailed('archive', 'NO SUCH ITEM. The lever snaps back.');
+      this.host.puzzleFailed('archive', t('puzzle.archive.failSay'));
       const hint = ARCHIVE_HINTS[this.archive.fails];
       if (hint) this.host.run([{ say: hint }]);
     }
@@ -148,7 +149,7 @@ export class PuzzleManager {
           : control === 'dampers'
             ? this.central.sealDampers()
             : this.central.release();
-    if (result !== 'ok') this.host.puzzleFailed('central', CENTRAL_MESSAGES[result]);
+    if (result !== 'ok') this.host.puzzleFailed('central', t(CENTRAL_MESSAGES[result]));
     else if (control === 'release' && this.central.solved) this.host.puzzleSolved('central');
     this.host.puzzleChanged('central');
     return result;

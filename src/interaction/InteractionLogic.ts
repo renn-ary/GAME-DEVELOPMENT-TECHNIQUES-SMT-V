@@ -4,6 +4,7 @@
 
 import type { GameSession } from '../core/GameSession';
 import type { PuzzleId } from '../core/Script';
+import { t } from '../i18n';
 import { ItemDatabase } from '../inventory/ItemDatabase';
 import type { DoorDef, InteractableDef } from '../world/LevelDefinition';
 
@@ -30,7 +31,7 @@ export function isAvailable(session: GameSession, def: InteractableDef): boolean
 export function useInteractable(session: GameSession, def: InteractableDef): InteractionOutcome {
   if (!isAvailable(session, def)) return { type: 'none' };
   if (def.requires && !session.check(def.requires)) {
-    return { type: 'denied', text: def.deniedText ?? "It won't do anything." };
+    return { type: 'denied', text: t(`interactable.${def.id}.denied`, def.deniedText ?? t('interaction.deniedDefault')) };
   }
 
   // A refused pickup must leave the world unchanged, so it's handled before anything else.
@@ -59,7 +60,7 @@ export function useInteractable(session: GameSession, def: InteractableDef): Int
     case 'recorder':
       return { type: 'recorder' };
     case 'examine':
-      return { type: 'examined', text: def.text };
+      return { type: 'examined', text: t(`interactable.${def.id}.text`, def.text) };
     case 'travel':
       return { type: 'travel', def };
     case 'switch':
@@ -82,22 +83,27 @@ export function doorState(session: GameSession, door: DoorDef, fromRoom: string)
 
 export function doorPrompt(session: GameSession, door: DoorDef, fromRoom: string): string {
   const state = doorState(session, door, fromRoom);
+  const doorName = t(`door.${door.id}.name`, door.name);
   if (state === 'locked' && door.lock.type === 'keypad' && door.lock.puzzleId !== 'archive') {
-    return `${door.name}: enter code`;
+    return t('interaction.door.enterCode', { door: doorName });
   }
   if (state === 'unlocked' && door.lock.type === 'key' && !session.unlockedDoors.has(door.id)) {
-    return `Unlock with ${ItemDatabase.get(door.lock.itemId)?.name ?? 'key'}`;
+    return t('interaction.door.unlockWith', { item: ItemDatabase.get(door.lock.itemId)?.name ?? t('interaction.door.fallbackKey') });
   }
-  if (state === 'unlocked' && door.lock.type === 'oneway' && !session.unlockedDoors.has(door.id)) return 'Draw the bolt';
-  if (state === 'locked' || state === 'sealed') return `${door.name}: locked`;
-  return `Open ${door.name.toLowerCase()}`;
+  if (state === 'unlocked' && door.lock.type === 'oneway' && !session.unlockedDoors.has(door.id)) {
+    return t('interaction.door.drawBolt');
+  }
+  if (state === 'locked' || state === 'sealed') {
+    return t('interaction.door.locked', { door: doorName });
+  }
+  return t('interaction.door.open', { door: doorName.toLowerCase() });
 }
 
 export function useDoor(session: GameSession, door: DoorDef, fromRoom: string): InteractionOutcome {
   const state = doorState(session, door, fromRoom);
   if (state === 'open') return { type: 'none' };
   if (state === 'sealed') {
-    const text = door.sealedText ?? 'It will not open.';
+    const text = t(`door.${door.id}.sealedText`, door.sealedText ?? t('interaction.door.sealedDefault'));
     session.bus.emit('door:denied', { doorId: door.id, text });
     return { type: 'denied', text };
   }
@@ -106,20 +112,21 @@ export function useDoor(session: GameSession, door: DoorDef, fromRoom: string): 
       const puzzleId = door.lock.puzzleId;
       // An archive-style door is worked from a separate panel beside it.
       if (puzzleId === 'archive') {
-        session.bus.emit('door:denied', { doorId: door.id, text: door.lock.text });
-        return { type: 'denied', text: door.lock.text };
+        const text = t(`door.${door.id}.lockText`, door.lock.text);
+        session.bus.emit('door:denied', { doorId: door.id, text });
+        return { type: 'denied', text };
       }
       return { type: 'puzzle', puzzleId };
     }
-    const text = door.lock.type === 'none' ? '' : door.lock.text;
+    const text = door.lock.type === 'none' ? '' : t(`door.${door.id}.lockText`, door.lock.text);
     session.bus.emit('door:denied', { doorId: door.id, text });
     return { type: 'denied', text };
   }
 
   if (door.lock.type === 'key' && !session.unlockedDoors.has(door.id)) {
     if (door.lock.consume) session.inventory.remove(door.lock.itemId);
-    const name = ItemDatabase.get(door.lock.itemId)?.name ?? 'the key';
-    session.bus.emit('toast', { text: `Used ${name}` });
+    const name = ItemDatabase.get(door.lock.itemId)?.name ?? t('interaction.door.fallbackTheKey');
+    session.bus.emit('toast', { text: t('interaction.door.usedKey', { item: name }) });
   }
   session.unlockDoor(door.id);
   session.openDoor(door.id);

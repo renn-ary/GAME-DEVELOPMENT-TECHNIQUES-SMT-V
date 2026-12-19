@@ -1,6 +1,7 @@
 // Structural pieces and wall-mounted details that give each room its architecture.
 
 import * as THREE from 'three';
+import { t } from '../../i18n';
 import { createRng, fbm } from '../procedural/Noise';
 import {
   clockFaceTexture,
@@ -53,6 +54,21 @@ function decalMaterial(b: PropBuilder, key: string, texture: () => THREE.Texture
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     }),
+  );
+}
+
+function localizedDecalMaterial(b: PropBuilder, key: string, texture: () => THREE.Texture): THREE.MeshStandardMaterial {
+  return b.materials.localizedDecal(
+    `decal:${key}`,
+    (map) =>
+      new THREE.MeshStandardMaterial({
+        map,
+        roughness: 0.82,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      }),
+    texture,
   );
 }
 
@@ -197,7 +213,7 @@ export const monolith: PropFn = (b) => {
   b.box(2.5, 1.7, 0.42, 0, 0.85, 0, 'concreteBoard');
   b.box(2.6, 0.16, 0.5, 0, 1.72, 0, 'snow');
   b.solid(2.5, 1.7, 0.42, 0, 0.85, 0);
-  const material = decalMaterial(b, 'monolith', () => signTexture('HOLLIN RIDGE INSTITUTE', 5, '#a8a596', '#2a2c2b'));
+  const material = localizedDecalMaterial(b, 'monolith', () => signTexture(t('sign.monolith'), 5, '#a8a596', '#2a2c2b'));
   b.plane(2.2, 0.44, 0, 1.15, 0.216, material);
 };
 
@@ -262,7 +278,7 @@ export const sign: PropFn = (b, args) => {
   const h = num(args, 'h', 0.24);
   const color = str(args, 'color', '#cfc9b4');
   const bg = str(args, 'bg', '#23272a');
-  const material = decalMaterial(b, `sign:${text}:${color}:${bg}`, () => signTexture(text, w / h, color, bg));
+  const material = localizedDecalMaterial(b, `sign:${text}:${color}:${bg}`, () => signTexture(t(`sign.${text}`, text), w / h, color, bg));
   b.box(w + 0.03, h + 0.03, 0.02, 0, 0, 0.01, 'metalDark');
   b.plane(w, h, 0, 0, 0.022, material);
 };
@@ -271,13 +287,13 @@ export const poster: PropFn = (b, args) => {
   const w = num(args, 'w', 0.9);
   const h = num(args, 'h', 1.25);
   const title = str(args, 'title', 'NOTICE');
-  const material = decalMaterial(b, `poster:${title}`, () => posterTexture(title));
+  const material = localizedDecalMaterial(b, `poster:${title}`, () => posterTexture(title));
   b.box(w + 0.04, h + 0.04, 0.012, 0, 0, 0.006, 'metalDark');
   b.plane(w, h, 0, 0, 0.014, material);
 };
 
 export const noticeboard: PropFn = (b) => {
-  const material = decalMaterial(b, 'noticeboard', noticeboardTexture);
+  const material = localizedDecalMaterial(b, 'noticeboard', noticeboardTexture);
   b.box(3.06, 1.46, 0.04, 0, 0, 0.02, 'wood');
   b.plane(2.92, 1.32, 0, 0, 0.042, material);
 };
@@ -299,15 +315,15 @@ export const clock: PropFn = (b, args) => {
 };
 
 export const mural: PropFn = (b) => {
-  const material = decalMaterial(b, 'mural', muralTexture);
+  const material = localizedDecalMaterial(b, 'mural', muralTexture);
   b.box(13, 4.74, 0.14, 0, 0, 0.07, 'concreteDark');
   b.plane(12.6, 4.4, 0, 0, 0.145, material);
 };
 
 export const plaque: PropFn = (b) => {
-  const material = decalMaterial(b, 'plaque', plaqueTexture);
-  (material as THREE.MeshStandardMaterial).metalness = 0.75;
-  (material as THREE.MeshStandardMaterial).roughness = 0.42;
+  const material = localizedDecalMaterial(b, 'plaque', plaqueTexture);
+  material.metalness = 0.75;
+  material.roughness = 0.42;
   b.box(0.84, 0.54, 0.03, 0, 0, 0.015, 'brass');
   b.plane(0.78, 0.48, 0, 0, 0.032, material);
 };

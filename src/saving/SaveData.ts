@@ -1,4 +1,5 @@
 import type { EndingId, Vec3 } from '../core/Script';
+import { t } from '../i18n';
 import { ItemDatabase } from '../inventory/ItemDatabase';
 import { INVENTORY_CAPACITY } from '../inventory/InventorySystem';
 
@@ -76,25 +77,25 @@ export type ValidationResult = { ok: true; data: SaveData } | { ok: false; error
  * it safely can. Nothing untrusted reaches the rest of the game.
  */
 export function validateSave(raw: unknown, knownRooms: ReadonlySet<string>): ValidationResult {
-  if (!isRecord(raw)) return { ok: false, error: 'Save is not an object' };
+  if (!isRecord(raw)) return { ok: false, error: t('save.err.notObject') };
 
   let save: RawSave = raw;
-  if (!isFiniteNumber(save.version)) return { ok: false, error: 'Save has no version' };
-  if (save.version > SAVE_VERSION) return { ok: false, error: 'Save is from a newer version of the game' };
+  if (!isFiniteNumber(save.version)) return { ok: false, error: t('save.err.noVersion') };
+  if (save.version > SAVE_VERSION) return { ok: false, error: t('save.err.newerVersion') };
   while ((save.version as number) < SAVE_VERSION) {
     const migrate = MIGRATIONS[save.version as number];
-    if (!migrate) return { ok: false, error: `No upgrade path from save version ${String(save.version)}` };
+    if (!migrate) return { ok: false, error: t('save.err.noUpgrade', { version: String(save.version) }) };
     save = migrate(save);
   }
 
   const checkpoint = save.checkpoint;
-  if (!isRecord(checkpoint)) return { ok: false, error: 'Save has no checkpoint' };
+  if (!isRecord(checkpoint)) return { ok: false, error: t('save.err.noCheckpoint') };
   if (typeof checkpoint.room !== 'string' || !knownRooms.has(checkpoint.room)) {
-    return { ok: false, error: 'Checkpoint is in an unknown room' };
+    return { ok: false, error: t('save.err.unknownRoom') };
   }
   const pos = checkpoint.pos;
   if (!Array.isArray(pos) || pos.length !== 3 || !pos.every(isFiniteNumber)) {
-    return { ok: false, error: 'Checkpoint position is invalid' };
+    return { ok: false, error: t('save.err.invalidPos') };
   }
 
   const inventory = Array.isArray(save.inventory) ? save.inventory : [];

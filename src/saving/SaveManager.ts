@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { validateSave, type SaveData } from './SaveData';
 
 export type SaveSlot = 'auto' | 'slot1' | 'slot2' | 'slot3';
@@ -45,6 +46,7 @@ export function createStorage(): { storage: StorageBackend; persistent: boolean 
 export interface SaveSummary {
   slot: SaveSlot;
   label: string;
+  room?: string;
   savedAt: number;
   playtime: number;
 }
@@ -98,8 +100,8 @@ export class SaveManager {
     for (const slot of SAVE_SLOTS) {
       const result = this.load(slot);
       if (result.ok) {
-        const { label, savedAt, playtime } = result.data;
-        summaries.push({ slot, label, savedAt, playtime });
+        const { label, savedAt, playtime, checkpoint } = result.data;
+        summaries.push({ slot, label, room: checkpoint.room, savedAt, playtime });
       }
     }
     return summaries.sort((a, b) => b.savedAt - a.savedAt);
@@ -114,14 +116,14 @@ export class SaveManager {
     try {
       text = this.storage.getItem(key);
     } catch {
-      return { ok: false, error: 'Storage is unavailable' };
+      return { ok: false, error: t('save.err.unavailable') };
     }
-    if (text === null) return { ok: false, error: 'No save in this slot' };
+    if (text === null) return { ok: false, error: t('save.err.empty') };
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);
     } catch {
-      return { ok: false, error: 'Save data is corrupted' };
+      return { ok: false, error: t('save.err.corrupted') };
     }
     return validateSave(parsed, this.knownRooms);
   }

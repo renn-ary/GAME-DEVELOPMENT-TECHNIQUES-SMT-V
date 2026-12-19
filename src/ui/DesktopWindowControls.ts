@@ -1,5 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { onLanguageChange, t } from "../i18n";
 
 export class DesktopWindowControls {
   private root: HTMLDivElement;
@@ -14,20 +15,31 @@ export class DesktopWindowControls {
     this.controls = document.createElement("div");
     this.controls.className = "desktop-window-buttons";
 
-    const minimize = this.createButton("minimize", "−", "Minimize window", () =>
+    const minimize = this.createButton("minimize", "−", t("window.minimize"), () =>
       this.appWindow.minimize(),
     );
 
     const maximize = this.createButton(
       "maximize",
       "□",
-      "Maximize or restore window",
+      t("window.maximize"),
       () => this.toggleMaximize(),
     );
 
-    const close = this.createButton("close", "×", "Close game", () =>
+    const close = this.createButton("close", "×", t("window.close"), () =>
       this.appWindow.close(),
     );
+
+    onLanguageChange(() => {
+      const updateLabel = (btn: HTMLButtonElement, key: string) => {
+        const label = t(key);
+        btn.title = label;
+        btn.setAttribute("aria-label", label);
+      };
+      updateLabel(minimize, "window.minimize");
+      updateLabel(maximize, "window.maximize");
+      updateLabel(close, "window.close");
+    });
 
     this.controls.append(minimize, maximize, close);
     this.root.append(this.controls);

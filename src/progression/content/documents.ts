@@ -522,6 +522,7 @@ export const DOCUMENTS: Record<string, DocumentDef> = new Proxy(rawDocuments, {
       ...doc,
       title: t(`document.${doc.id}.title`, doc.title),
       source: t(`document.${doc.id}.source`, doc.source),
+      body: t(`document.${doc.id}.body`, doc.body),
     };
   },
 });

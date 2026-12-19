@@ -167,7 +167,7 @@ export const receptionRooms: RoomDef[] = [
     ],
     interactables: [
       doc('rd_visitor_log', 'visitor_log', [-1.1, 1.15, 13.2], 'Read the visitor register', {
-        actions: [{ say: "I haven't signed anything. I haven't even taken my gloves off." }],
+        actions: [{ say: 'story.say.rd_visitor_log' }],
       }),
       { id: 'tm_reception', kind: 'terminal', docId: 'terminal_reception', pos: [1.3, 1.3, 13.1], prompt: 'Use terminal' },
       doc('rd_night_log_1', 'night_log_1', [1.5, 0.75, 11.4], 'Read the logbook under the desk', { pose: 'low' }),
@@ -190,7 +190,7 @@ export const receptionRooms: RoomDef[] = [
         actions: [
           { set: 'phone_ringing', value: false },
           { cue: 'phone:lift' },
-          { say: 'A dead line. Then, a long way down it: "...if you can hear this..."', hold: 5 },
+          { say: 'story.say.sw_phone', hold: 5 },
           { script: 'radio:burst' },
         ],
       },
@@ -251,7 +251,7 @@ export const receptionRooms: RoomDef[] = [
     interactables: [
       pickup('pk_admin_key', 'admin_key', [-19.9, 1.15, 19.2], 'Search the coat', {
         hideModel: true,
-        actions: [{ say: 'A brass key in the pocket. "Admin. Please return to R. Szabo."' }],
+        actions: [{ say: 'story.say.pk_admin_key' }],
       }),
       pickup('pk_battery_waiting', 'battery', [-16.1, 0.55, 13.8], 'Take the battery', { pose: 'low' }),
       doc('rd_protocol_h', 'protocol_h', [-17.1, 1.5, 10], 'Read the memo'),
@@ -328,7 +328,7 @@ export const receptionRooms: RoomDef[] = [
           { objective: 'return' },
           { set: 'hush_h3_armed' },
           { checkpoint: 'safe' },
-          { say: 'The generator key. Now all I have to do is get it back downstairs.' },
+          { say: 'story.say.pk_ignition_key' },
         ],
       }),
     ],
@@ -374,7 +374,7 @@ export const receptionRooms: RoomDef[] = [
         actions: [
           { discover: 'personnel_marek' },
           { objective: 'card' },
-          { say: "Hana's file. Her access card is still clipped to it. So they never got it back." },
+          { say: 'story.say.pk_security_card' },
         ],
       }),
       {
@@ -383,7 +383,7 @@ export const receptionRooms: RoomDef[] = [
         pos: [11.4, 1, 7],
         prompt: 'Take the floor plan',
         once: true,
-        actions: [{ set: 'has_map' }, { toast: 'Floor plan added to your journal' }, { cue: 'paper' }],
+        actions: [{ set: 'has_map' }, { toast: 'story.toast.mapAdded' }, { cue: 'paper' }],
       },
     ],
   },

@@ -4,10 +4,17 @@
 import { InteractionPrompt } from '../interaction/InteractionPrompt';
 import { el, keyLabel } from './dom';
 import type { SettingsData } from '../core/Settings';
-import { t } from '../i18n';
+import { hasTranslation, t, type TranslationParams } from '../i18n';
 
 const OBJECTIVE_SHOW_TIME = 7;
 const CONTROLS_SHOW_TIME = 16;
+
+interface SubtitleEntry {
+  key?: string;
+  params?: TranslationParams;
+  text: string;
+  hold: number;
+}
 
 export class HUD {
   readonly root: HTMLElement;
@@ -28,11 +35,13 @@ export class HUD {
   private controls = el('div', 'hud-controls');
   private mouseHint = el('div', 'hud-mouse-hint', t('hud.look'));
   private objectiveTimer = 0;
-  private subtitleQueue: { text: string; hold: number }[] = [];
+  private subtitleQueue: SubtitleEntry[] = [];
+  private activeSubtitle: SubtitleEntry | null = null;
   private subtitleTimer = 0;
   private saveTimer = 0;
   private statusTimer = 0;
   private controlsTimer = 0;
+  private lastSettings: SettingsData | null = null;
   private hushing = false;
 
   constructor() {
@@ -59,8 +68,14 @@ export class HUD {
     this.objectiveLabel.textContent = t('hud.objective');
     this.torchLabel.textContent = t('hud.torch');
     this.noiseLabel.textContent = t('hud.noise');
-    this.saveIndicator.lastChild && (this.saveIndicator.lastChild.textContent = t('hud.saving'));
+    if (this.saveIndicator.lastChild) this.saveIndicator.lastChild.textContent = t('hud.saving');
     this.mouseHint.textContent = t('hud.look');
+    if (this.activeSubtitle) {
+      this.subtitle.textContent = this.resolveSubtitle(this.activeSubtitle);
+    }
+    if (this.controlsTimer > 0 && this.lastSettings) {
+      this.renderControls(this.lastSettings);
+    }
   }
 
   setVisible(visible: boolean): void {
@@ -92,6 +107,13 @@ export class HUD {
   }
 
   showControls(settings: SettingsData): void {
+    this.lastSettings = settings;
+    this.renderControls(settings);
+    this.controls.style.opacity = '1';
+    this.controlsTimer = CONTROLS_SHOW_TIME;
+  }
+
+  private renderControls(settings: SettingsData): void {
     const bindings = settings.bindings;
     const hint = (code: string, label: string) => el('span', '', [el('span', 'keycap', keyLabel(code)), label]);
     this.controls.replaceChildren(
@@ -103,30 +125,42 @@ export class HUD {
       hint(bindings.inventory, t('hud.bag')),
       hint(bindings.journal, t('action.journal')),
     );
-    this.controls.style.opacity = '1';
-    this.controlsTimer = CONTROLS_SHOW_TIME;
   }
 
-  say(text: string, hold = 0): void {
+  private resolveSubtitle(entry: SubtitleEntry): string {
+    return entry.key ? t(entry.key, entry.params, entry.text) : entry.text;
+  }
+
+  say(textOrKey: string, hold = 0, params?: TranslationParams): void {
+    const isKey = hasTranslation(textOrKey, 'id') || hasTranslation(textOrKey, 'en');
+    const resolved = isKey ? t(textOrKey, params, textOrKey) : textOrKey;
     // Text is held long enough to be read at a comfortable pace, unless told otherwise.
-    const duration = hold > 0 ? hold : Math.max(2.8, text.length * 0.058);
-    this.subtitleQueue.push({ text, hold: duration });
+    const duration = hold > 0 ? hold : Math.max(2.8, resolved.length * 0.058);
+    this.subtitleQueue.push({
+      key: isKey ? textOrKey : undefined,
+      params,
+      text: resolved,
+      hold: duration,
+    });
     if (this.subtitleTimer <= 0) this.nextSubtitle();
   }
 
   private nextSubtitle(): void {
     const next = this.subtitleQueue.shift();
     if (!next) {
+      this.activeSubtitle = null;
       this.subtitle.style.opacity = '0';
       return;
     }
-    this.subtitle.textContent = next.text;
+    this.activeSubtitle = next;
+    this.subtitle.textContent = this.resolveSubtitle(next);
     this.subtitle.style.opacity = '1';
     this.subtitleTimer = next.hold;
   }
 
   clearSubtitles(): void {
     this.subtitleQueue = [];
+    this.activeSubtitle = null;
     this.subtitleTimer = 0;
     this.subtitle.style.opacity = '0';
   }

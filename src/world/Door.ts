@@ -2,6 +2,7 @@
 // may open is decided by InteractionLogic. This class only makes it look and act open.
 
 import * as THREE from 'three';
+import { t } from '../i18n';
 import { glow } from '../assets/geometry/Architecture';
 import { cardReader, keypad } from '../assets/geometry/Equipment';
 import { signTexture } from '../assets/procedural/SurfaceArt';
@@ -146,8 +147,10 @@ export class DoorRuntime {
 
     if (this.def.label) {
       const label = this.def.label;
-      const material = this.materials.customMaterial(`doorlabel:${label}`, () =>
-        new THREE.MeshStandardMaterial({ map: this.materials.track(signTexture(label, 5, '#d4cfbc', '#1f1d19')), roughness: 0.6 }),
+      const material = this.materials.localizedDecal(
+        `doorlabel:${label}`,
+        (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.6 }),
+        () => signTexture(t(`sign.${label}`, label), 5, '#d4cfbc', '#1f1d19'),
       );
       for (const face of [1, -1]) {
         const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.16), material);

@@ -1,4 +1,5 @@
 import type { EndingId } from '../../core/Script';
+import { t } from '../../i18n';
 import type { Card } from '../../ui/Cards';
 
 export const INTRO_CARDS: Card[] = [
@@ -18,12 +19,29 @@ export const INTRO_CARDS: Card[] = [
   },
 ];
 
+export function getIntroCards(): Card[] {
+  return [
+    { small: t('story.intro.0.small'), text: t('story.intro.0.text'), hold: 5 },
+    { text: t('story.intro.1.text'), hold: 4.6 },
+    { small: t('story.intro.2.small'), text: t('story.intro.2.text'), hold: 3.8 },
+  ];
+}
+
 export const ANSWER_LINES = [
   'This is Ilse Marek, at Hollin Ridge.',
   "If you can hear this, don't come.",
   "Hana's gone. They've all gone. There's nothing you can do here.",
   'Please. Whoever you are. Do not come.',
 ];
+
+export function getAnswerLines(): string[] {
+  return [
+    t('story.answerLine.0'),
+    t('story.answerLine.1'),
+    t('story.answerLine.2'),
+    t('story.answerLine.3'),
+  ];
+}
 
 export interface EndingText {
   title: string;
@@ -53,3 +71,16 @@ export const ENDINGS: Record<EndingId, EndingText> = {
     ],
   },
 };
+
+export function getEndingText(ending: EndingId): EndingText {
+  return {
+    title: t(`ending.${ending}.title`),
+    label: t(`ending.${ending}.label`),
+    lines: [
+      t(`ending.${ending}.0`),
+      t(`ending.${ending}.1`),
+      t(`ending.${ending}.2`),
+      t(`ending.${ending}.3`),
+    ],
+  };
+}

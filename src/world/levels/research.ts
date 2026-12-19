@@ -122,7 +122,7 @@ export const researchRooms: RoomDef[] = [
     interactables: [
       pickup('pk_storage_key', 'storage_key', [-7.1, 1.25, -5.1], "Search the lab coat", {
         hideModel: true,
-        actions: [{ say: "Dragan's coat. A steel key wrapped in red tape, just like Aune's note said it would be." }],
+        actions: [{ say: 'story.say.pk_storage_key' }],
       }),
       doc('rd_research_notes', 'research_notes', [-10.1, 1.05, 1.25], 'Read the notes'),
       { id: 'tp_olander', kind: 'tape', docId: 'tape_olander', pos: [-14.2, 1.15, -2.2], prompt: 'Play the reel' },
@@ -162,7 +162,7 @@ export const researchRooms: RoomDef[] = [
     ],
     interactables: [
       doc('rd_test44', 'test44_log', [-3.4, 1, -0.5], 'Read the Test 44 log', {
-        actions: [{ say: 'Fourteen months ago. The light under the door, and then nothing at all.' }],
+        actions: [{ say: 'story.say.rd_test44' }],
       }),
       {
         id: 'sw_lab_release',
@@ -175,7 +175,7 @@ export const researchRooms: RoomDef[] = [
           { discover: 'terminal_observation' },
           { cue: 'relay:clunk' },
           { objective: 'lift' },
-          { say: 'The console says the chamber door is released. The lift is through there.' },
+          { say: 'story.say.tm_observation' },
         ],
       },
     ],
@@ -260,7 +260,7 @@ export const researchRooms: RoomDef[] = [
           { objective: 'energise' },
           { set: 'hush_h1_armed' },
           { checkpoint: 'fuse' },
-          { say: 'Thirty amps. Green band. That should fit F3.' },
+          { say: 'story.say.pk_fuse' },
         ],
       }),
       doc('rd_night_log_2', 'night_log_2', [11.2, 0.72, 4], "Read the guard's log"),
@@ -339,10 +339,10 @@ export const researchRooms: RoomDef[] = [
     interactables: [
       doc('rd_hana_lab', 'hana_note_lab', [1.5, 1.2, -6.9], 'Read the note under the microphone'),
       pickup('pk_lift_key', 'lift_key', [1.5, 0.75, -8.3], 'Take the key from the chair', {
-        actions: [{ say: 'She left it out for someone. "To whoever comes."' }],
+        actions: [{ say: 'story.say.pk_lift_key' }],
       }),
       pickup('pk_research_notes', 'research_notes', [-0.2, 0.72, -6.6], "Take Hana's notebook", {
-        actions: [{ say: "That's Hana's writing. I'd know it anywhere." }],
+        actions: [{ say: 'story.say.pk_research_notes' }],
       }),
     ],
   },

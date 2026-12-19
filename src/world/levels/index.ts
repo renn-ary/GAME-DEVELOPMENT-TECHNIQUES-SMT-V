@@ -8,13 +8,13 @@ import { researchDoors, researchLinks, researchRooms } from './research';
 
 const puzzleRewards: Record<PuzzleId, Action[]> = {
   records_keypad: [{ unlock: 'd_records' }, { open: 'd_records' }, { cue: 'keypad:ok' }, { checkpoint: 'records' }],
-  director_safe: [{ cue: 'safe:open' }, { say: 'It opens. A heavy brass key, sitting on a single sheet of paper. The sheet is blank.' }],
+  director_safe: [{ cue: 'safe:open' }, { say: 'story.say.director_safe' }],
   electrical: [
     { set: 'main_power' },
     { objective: 'observation' },
     { cue: 'power:restore' },
     { script: 'lights:restore' },
-    { say: "There it is. The whole wing's coming up. The observation room's mag-lock should release now." },
+    { say: 'story.say.electrical' },
     { checkpoint: 'power' },
   ],
   archive: [
@@ -22,7 +22,7 @@ const puzzleRewards: Record<PuzzleId, Action[]> = {
     { open: 'd_archive' },
     { objective: 'reel' },
     { cue: 'lever:ok' },
-    { say: 'Something heavy moves behind the wall, and the door gives.' },
+    { say: 'story.say.archive' },
     { checkpoint: 'archive' },
   ],
   central: [
@@ -32,7 +32,7 @@ const puzzleRewards: Record<PuzzleId, Action[]> = {
     { objective: 'annex' },
     { cue: 'annex:release' },
     { script: 'lights:restore' },
-    { say: 'Somewhere at the end of the corridor, a great many bolts have just let go at once.' },
+    { say: 'story.say.central' },
     { checkpoint: 'annex' },
   ],
 };
@@ -47,7 +47,7 @@ const triggers: TriggerDef[] = [
       { set: 'entrance_sealed' },
       { cue: 'door:slam' },
       { objective: 'reception' },
-      { say: "The doors have shut on their own. The release is frozen. All right, so it's forward, then." },
+      { say: 'story.say.t_sealed' },
       { checkpoint: 'entrance' },
     ],
   },
@@ -57,7 +57,7 @@ const triggers: TriggerDef[] = [
     delay: 2.4,
     actions: [
       { script: 'radio:burst' },
-      { say: "The set's picking it up. The carrier is strong in here. Whatever's sending it, it's inside this building." },
+      { say: 'story.say.t_radio_first' },
     ],
   },
   {
@@ -70,7 +70,7 @@ const triggers: TriggerDef[] = [
     id: 't_read_card_hint',
     when: { enter: 'waiting' },
     delay: 1.5,
-    actions: [{ say: 'Somebody left their coat behind. All the coats were left behind.' }],
+    actions: [{ say: 'story.say.t_read_card_hint' }],
   },
   {
     id: 't_admin',
@@ -90,7 +90,7 @@ const triggers: TriggerDef[] = [
       { script: 'listener:appear', args: { at: [3.5, 4.3, 20.3], lookAtPlayer: true, duration: 3.6 } },
       { cue: 'silence:dip' },
       { script: 'lights:flicker', args: { duration: 2.2 } },
-      { say: 'Up on the gallery. There was someone... There is no one.', hold: 4 },
+      { say: 'story.say.t_first_glimpse', hold: 4 },
     ],
   },
 
@@ -98,25 +98,25 @@ const triggers: TriggerDef[] = [
   {
     id: 't_corridor',
     when: { enter: 'labCorridor' },
-    actions: [{ objective: 'power' }, { checkpoint: 'corridor' }, { say: 'Emergency lights only. I need to find out why, and where the board is.' }],
+    actions: [{ objective: 'power' }, { checkpoint: 'corridor' }, { say: 'story.say.t_corridor' }],
   },
   {
     id: 't_hatch_hint',
     when: { zone: [15, 3, 21, 4.7], room: 'storage' },
     requires: { door: 'd_hatch' },
-    actions: [{ say: "It's a low hatch. I'll have to crouch to get through it." }],
+    actions: [{ say: 'story.say.t_hatch_hint' }],
   },
   {
     id: 't_hatch_hint_far_side',
     when: { zone: [15, 5, 21, 6.5], room: 'records' },
     requires: { door: 'd_hatch' },
-    actions: [{ say: "So that's a way back through to the research wing, if I keep low." }],
+    actions: [{ say: 'story.say.t_hatch_hint_far_side' }],
   },
   {
     id: 't_electrical',
     when: { enter: 'electrical' },
     delay: 0.8,
-    actions: [{ say: 'Board 2. Fuse F3 has been pulled. There should be a note, or something, knowing electricians.' }],
+    actions: [{ say: 'story.say.t_electrical' }],
   },
   {
     id: 't_door_slam_corridor',
@@ -135,7 +135,7 @@ const triggers: TriggerDef[] = [
   {
     id: 't_h1_after',
     when: { flag: 'hush_h1_done' },
-    actions: [{ say: "It's gone. Whatever that was, it walked right through. Protocol H. They wrote a protocol for it." }],
+    actions: [{ say: 'story.say.t_h1_after' }],
   },
   {
     id: 't_observation_figure',
@@ -144,7 +144,7 @@ const triggers: TriggerDef[] = [
     actions: [
       { script: 'listener:appear', args: { at: [1.5, 0, -6], lookAtPlayer: true, duration: 4.5 } },
       { cue: 'silence:dip' },
-      { say: "There's someone standing in the chamber, past the glass.", hold: 3.4 },
+      { say: 'story.say.t_observation_figure', hold: 3.4 },
     ],
   },
   {
@@ -152,7 +152,7 @@ const triggers: TriggerDef[] = [
     when: { enter: 'restrictedLab' },
     delay: 1,
     actions: [
-      { say: "I can't hear my own breathing in here. The foam swallows everything. Nothing comes back." },
+      { say: 'story.say.t_lab_dead' },
       { checkpoint: 'chamber' },
     ],
   },
@@ -186,12 +186,12 @@ const triggers: TriggerDef[] = [
   {
     id: 't_h2_after',
     when: { flag: 'hush_h2_done' },
-    actions: [{ say: 'She stopped right beside the rack. I could have touched her. I heard nothing at all.' }],
+    actions: [{ say: 'story.say.t_h2_after' }],
   },
   {
     id: 't_security_room',
     when: { enter: 'security' },
-    actions: [{ checkpoint: 'security' }, { say: 'Half the monitors are running. Who kept this room alive?' }],
+    actions: [{ checkpoint: 'security' }, { say: 'story.say.t_security_room' }],
     delay: 0.8,
   },
   {
@@ -213,7 +213,7 @@ const triggers: TriggerDef[] = [
     id: 't_waiting_return',
     when: { flag: 'clock_changed' },
     delay: 1.6,
-    actions: [{ say: "It's colder up here than it was. I don't remember the lobby being this quiet." }],
+    actions: [{ say: 'story.say.t_waiting_return' }],
   },
   {
     id: 't_hush3',
@@ -227,7 +227,7 @@ const triggers: TriggerDef[] = [
     when: { flag: 'hush_h3_done' },
     actions: [
       { set: 'chairs_moved' },
-      { say: 'The way back is through the waiting area. Everything out here is listening now.' },
+      { say: 'story.say.t_h3_after' },
     ],
   },
   {
@@ -245,7 +245,7 @@ const triggers: TriggerDef[] = [
     actions: [
       { objective: 'source' },
       { checkpoint: 'annexRoom' },
-      { say: 'Forty-one chairs. Forty-one headsets. Nobody in any of them.', hold: 5 },
+      { say: 'story.say.t_annex', hold: 5 },
     ],
     delay: 1.6,
   },

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { DOCUMENTS, type DocumentDef } from '../progression/content/documents';
 import { button, el, keyLabel } from './dom';
 import type { Screen } from './UIManager';
@@ -43,8 +44,8 @@ export class DocumentUI implements Screen {
     panel.append(
       body,
       el('div', 'panel-footer', [
-        el('span', 'key-hint', [el('span', 'keycap', keyLabel(closeKey)), 'Close']),
-        button('text-button', 'Close', () => this.onClose_()),
+        el('span', 'key-hint', [el('span', 'keycap', keyLabel(closeKey)), t('common.close')]),
+        button('text-button', t('common.close'), () => this.onClose_()),
       ]),
     );
     this.root.append(panel);

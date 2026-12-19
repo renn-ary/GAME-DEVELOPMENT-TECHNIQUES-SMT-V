@@ -6,6 +6,7 @@ import type { AudioManager } from '../audio/AudioManager';
 import type { GameSession } from '../core/GameSession';
 import type { SceneManager } from '../core/SceneManager';
 import type { ScriptArgs, Vec3 } from '../core/Script';
+import { t } from '../i18n';
 import { ItemDatabase } from '../inventory/ItemDatabase';
 import type { CameraController } from '../player/CameraController';
 import type { LightingManager } from '../rendering/LightingManager';
@@ -90,10 +91,10 @@ export class StoryPresenter {
       }),
       bus.on('item:added', ({ itemId }) => {
         const item = ItemDatabase.get(itemId);
-        if (item) hud.toast(`Picked up: ${item.name}`);
+        if (item) hud.toast(t('story.toast.pickedUp', { item: item.name }));
       }),
       bus.on('inventory:full', () => {
-        hud.say('I can\'t carry any more. One of the pneumatic post stations could take something.');
+        hud.say('story.bagFull');
         audio.play('ui:error', { ignoreSilence: true });
       }),
       bus.on('objective:changed', ({ text }) => {
@@ -101,10 +102,10 @@ export class StoryPresenter {
         audio.play('note', { ignoreSilence: true, volume: 0.6 });
       }),
       bus.on('document:discovered', ({ docId }) => {
-        if (docId !== 'signal_log') hud.toast('Added to journal');
+        if (docId !== 'signal_log') hud.toast(t('story.toast.addedJournal'));
       }),
       bus.on('say', ({ text, hold }) => hud.say(text, hold)),
-      bus.on('toast', ({ text }) => hud.toast(text)),
+      bus.on('toast', ({ text }) => hud.toast(t(text, text))),
       bus.on('cue', ({ cue, at }) => this.handleCue(cue, at)),
       bus.on('script', ({ name, args }) => this.handleScript(name, args)),
       bus.on('checkpoint', () => this.services.onCheckpoint()),
@@ -181,8 +182,8 @@ export class StoryPresenter {
         camera.addShake(0.22);
         if (!this.hushWarned) {
           this.hushWarned = true;
-          if (this.session.check({ read: 'protocol_h' })) hud.say('The sound has gone. Protocol H. Stop. Get low. Don\'t touch anything.', 6);
-          else hud.say("Everything's gone quiet. I can't hear my own boots. Something's wrong. Keep still.", 6);
+          if (this.session.check({ read: 'protocol_h' })) hud.say('story.hush.protocol', 6);
+          else hud.say('story.hush.unprepared', 6);
         }
         break;
       case 'stalking':

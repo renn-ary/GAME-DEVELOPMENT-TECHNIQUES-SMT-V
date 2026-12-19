@@ -1,4 +1,5 @@
 import type { GameSession } from '../core/GameSession';
+import { t } from '../i18n';
 import { INVENTORY_CAPACITY } from '../inventory/InventorySystem';
 import { ItemDatabase } from '../inventory/ItemDatabase';
 import type { ItemDef } from '../inventory/Item';
@@ -19,14 +20,16 @@ export interface InventoryHost {
 }
 
 const KIND_LABEL: Record<ItemDef['kind'], string> = {
-  key: 'Key',
-  puzzle: 'Part',
-  consumable: 'Supply',
-  document: 'Paper',
+  key: 'inventory.key',
+  puzzle: 'inventory.part',
+  consumable: 'inventory.supply',
+  document: 'inventory.paper',
 };
 
 export class InventoryUI implements Screen {
   readonly root: HTMLElement;
+  private titleEl: HTMLElement;
+  private slotsEl: HTMLElement;
   private grid = el('div', 'inventory-grid');
   private details = el('div', 'inv-details');
   private selected = 0;
@@ -35,9 +38,11 @@ export class InventoryUI implements Screen {
 
   constructor(private host: InventoryHost) {
     this.root = el('div', 'screen inventory-screen');
+    this.titleEl = el('h2', 'panel-title', t('inventory.title'));
+    this.slotsEl = el('div', 'label', t('inventory.slots', { count: INVENTORY_CAPACITY }));
     const left = el('div', '', [
-      el('h2', 'panel-title', 'Inventory'),
-      el('div', 'label', `${INVENTORY_CAPACITY} slots`),
+      this.titleEl,
+      this.slotsEl,
       this.grid,
     ]);
     const center = el('div');
@@ -72,7 +77,11 @@ export class InventoryUI implements Screen {
     this.render();
   }
 
-  refreshLanguage(): void { this.render(); }
+  refreshLanguage(): void {
+    this.titleEl.textContent = t('inventory.title');
+    this.slotsEl.textContent = t('inventory.slots', { count: INVENTORY_CAPACITY });
+    this.render();
+  }
 
   onClose(): void {
     this.host.showInspector(null);
@@ -123,11 +132,11 @@ export class InventoryUI implements Screen {
       ...items.map((id, index) => {
         const slot = el('button', `inv-slot${id ? '' : ' empty'}${index === this.selected ? ' selected' : ''}`, undefined, {
           type: 'button',
-          'aria-label': id ? (ItemDatabase.get(id)?.name ?? '') : 'Empty slot',
+          'aria-label': id ? (ItemDatabase.get(id)?.name ?? '') : t('inventory.empty'),
         });
         if (id) {
           const item = ItemDatabase.get(id) as ItemDef;
-          slot.append(el('img', '', undefined, { src: this.host.icon(id), alt: item.name, draggable: false }), el('span', 'inv-kind', KIND_LABEL[item.kind]));
+          slot.append(el('img', '', undefined, { src: this.host.icon(id), alt: item.name, draggable: false }), el('span', 'inv-kind', t(KIND_LABEL[item.kind])));
         }
         slot.addEventListener('click', () => {
           this.selected = index;
@@ -144,7 +153,7 @@ export class InventoryUI implements Screen {
     this.host.showInspector(id ?? null);
 
     const battery = el('div', 'battery-readout', [
-      el('div', 'label', `Torch ${Math.round(session.battery)}%`),
+      el('div', 'label', t('inventory.torchReadout', { percent: Math.round(session.battery) })),
       (() => {
         const bar = el('div', 'battery-bar');
         const fill = el('div');
@@ -154,20 +163,20 @@ export class InventoryUI implements Screen {
       })(),
     ]);
 
-    const close = el('div', 'key-hint', [el('span', 'keycap', keyLabel(this.host.closeKey)), 'Close  ']);
+    const close = el('div', 'key-hint', [el('span', 'keycap', keyLabel(this.host.closeKey)), `${t('common.close')}  `]);
     close.style.marginTop = '16px';
 
     if (!item) {
-      this.details.replaceChildren(el('div', 'label', 'Empty slot'), battery, close);
+      this.details.replaceChildren(el('div', 'label', t('inventory.empty')), battery, close);
       return;
     }
     const canUse = item.kind === 'consumable' || item.kind === 'document';
-    const actionLabel = item.kind === 'document' ? 'Read' : 'Use';
+    const actionLabel = item.kind === 'document' ? t('common.read') : t('common.use');
     this.details.replaceChildren(
-      el('div', 'label', KIND_LABEL[item.kind]),
+      el('div', 'label', t(KIND_LABEL[item.kind])),
       el('h3', 'inv-name', item.name),
       el('p', 'inv-description', item.description),
-      el('div', 'inv-actions', canUse ? [button('text-button', actionLabel, () => this.useSelected())] : [el('span', 'key-hint', 'Used automatically where it fits. Drag to turn it over.')]),
+      el('div', 'inv-actions', canUse ? [button('text-button', actionLabel, () => this.useSelected())] : [el('span', 'key-hint', t('inventory.autoUseHint'))]),
       battery,
       close,
     );
@@ -177,6 +186,10 @@ export class InventoryUI implements Screen {
 /** The pneumatic post: moves items between the bag and shared storage. */
 export class PostUI implements Screen {
   readonly root: HTMLElement;
+  private titleEl: HTMLElement;
+  private subtitleEl: HTMLElement;
+  private descEl: HTMLElement;
+  private closeBtn: HTMLButtonElement;
   private body = el('div', 'post-columns');
 
   constructor(
@@ -185,16 +198,25 @@ export class PostUI implements Screen {
     private onClose_: () => void,
   ) {
     this.root = el('div', 'screen overlay-screen');
+    this.titleEl = el('h2', 'panel-title', t('post.title'));
+    this.subtitleEl = el('span', 'label', t('post.subtitle'));
+    this.descEl = el('p', 'inv-description', t('post.description'));
+    this.closeBtn = button('text-button', t('common.close'), () => this.onClose_());
     const panel = el('div', 'panel');
     panel.append(
-      el('div', 'panel-header', [el('h2', 'panel-title', 'Pneumatic Post'), el('span', 'label', 'Internal. All stations.')]),
-      el('div', 'panel-body', [
-        el('p', 'inv-description', "Whatever goes in here comes out of any other station in the building. It's still working, and I'd rather not think about who's been emptying it."),
-        this.body,
-      ]),
-      el('div', 'panel-footer', [el('span', 'key-hint'), button('text-button', 'Close', () => this.onClose_())]),
+      el('div', 'panel-header', [this.titleEl, this.subtitleEl]),
+      el('div', 'panel-body', [this.descEl, this.body]),
+      el('div', 'panel-footer', [el('span', 'key-hint'), this.closeBtn]),
     );
     this.root.append(panel);
+    this.render();
+  }
+
+  refreshLanguage(): void {
+    this.titleEl.textContent = t('post.title');
+    this.subtitleEl.textContent = t('post.subtitle');
+    this.descEl.textContent = t('post.description');
+    this.closeBtn.textContent = t('common.close');
     this.render();
   }
 
@@ -205,15 +227,15 @@ export class PostUI implements Screen {
       .filter((entry): entry is { id: string; index: number } => entry.id !== null);
 
     const left = carried.length
-      ? carried.map(({ id, index }) => this.row(id, 'Send', () => inventory.sendToStorage(index)))
-      : [el('div', 'post-empty', 'Nothing carried.')];
+      ? carried.map(({ id, index }) => this.row(id, t('post.send'), () => inventory.sendToStorage(index)))
+      : [el('div', 'post-empty', t('post.emptyCarried'))];
     const right = inventory.storage.length
-      ? inventory.storage.map((id, index) => this.row(id, 'Take', () => inventory.takeFromStorage(index)))
-      : [el('div', 'post-empty', 'The station is empty.')];
+      ? inventory.storage.map((id, index) => this.row(id, t('post.take'), () => inventory.takeFromStorage(index)))
+      : [el('div', 'post-empty', t('post.emptyStation'))];
 
     this.body.replaceChildren(
-      el('div', '', [el('div', 'label', `Carried ${carried.length}/${INVENTORY_CAPACITY}`), el('div', 'post-list', left)]),
-      el('div', '', [el('div', 'label', 'In the post'), el('div', 'post-list', right)]),
+      el('div', '', [el('div', 'label', t('post.carriedCount', { count: carried.length, max: INVENTORY_CAPACITY })), el('div', 'post-list', left)]),
+      el('div', '', [el('div', 'label', t('post.inPost')), el('div', 'post-list', right)]),
     );
   }
 
