@@ -53,9 +53,9 @@ export class MainMenu implements Screen {
     this.subtitleEl = el('small', '', t('menu.subtitle'));
     const title = el('h1', 'game-title', [
       this.subtitleEl,
-      'The Silent',
+      'Men',
       el('br'),
-      'Annex',
+      'Engo',
     ]);
 
     this.continueButton = button('menu-item', t('menu.continue'), () => actions.continueGame());

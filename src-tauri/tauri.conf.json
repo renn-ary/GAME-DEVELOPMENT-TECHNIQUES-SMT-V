@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "The Silent Annex",
+  "productName": "Men Engo",
   "version": "0.1.0",
   "identifier": "com.silentannex.game",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "The Silent Annex",
+        "title": "Men Engo",
         "width": 1280,
         "height": 720,
         "resizable": true,

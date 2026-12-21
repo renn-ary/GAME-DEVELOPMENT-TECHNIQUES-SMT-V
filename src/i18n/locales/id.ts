@@ -23,8 +23,8 @@ export const ID = {
 
   // Main menu & credits
   'menu.subtitle': 'Hollin Ridge, Desember 1987',
-  'menu.titleTop': 'The Silent',
-  'menu.titleBottom': 'Annex',
+  'menu.titleTop': 'Men',
+  'menu.titleBottom': 'Engo',
   'menu.continue': 'Lanjutkan',
   'menu.load': 'Muat Permainan',
   'menu.new': 'Permainan Baru',
@@ -36,7 +36,7 @@ export const ID = {
   'menu.storageWarning': 'Penyimpanan peramban tidak tersedia, sehingga kemajuan tidak akan tersimpan setelah halaman ini ditutup.',
 
   'credits.title': 'Kredit',
-  'credits.intro': 'The Silent Annex adalah karya orisinal. Setiap tekstur, model, suara, dan baris musik dibuat oleh permainan itu sendiri saat dimuat. Tidak ada berkas gambar atau audio eksternal yang digunakan.',
+  'credits.intro': 'Men Engo adalah karya orisinal. Setiap tekstur, model, suara, dan baris musik dibuat oleh permainan itu sendiri saat dimuat. Tidak ada berkas gambar atau audio eksternal yang digunakan.',
   'credits.builtWithLabel': 'Dibangun dengan',
   'credits.builtWithBody': 'Three.js, Rapier, TypeScript, dan Vite, tanpa mesin gim.',
   'credits.fontsLabel': 'Tipografi (SIL Open Font License)',

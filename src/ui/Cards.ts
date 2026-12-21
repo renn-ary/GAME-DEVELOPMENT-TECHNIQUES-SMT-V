@@ -12,7 +12,7 @@ export class LoadingScreen {
   constructor() {
     const track = el('div', 'loading-bar');
     track.append(this.bar);
-    this.root = el('div', 'screen loading-screen', [el('div', 'loading-title', 'The Silent Annex'), track, this.note]);
+    this.root = el('div', 'screen loading-screen', [el('div', 'loading-title', 'Men Engo'), track, this.note]);
   }
 
   setProgress(fraction: number, note: string): void {
@@ -21,7 +21,7 @@ export class LoadingScreen {
   }
 
   showError(message: string): void {
-    this.root.replaceChildren(el('div', 'loading-title', 'The Silent Annex'), el('div', 'fatal-message', message));
+    this.root.replaceChildren(el('div', 'loading-title', 'Men Engo'), el('div', 'fatal-message', message));
   }
 
   remove(): void {

@@ -26,7 +26,7 @@ export class PauseMenu implements Screen {
   private render(): void {
     const { actions } = this;
     this.root.replaceChildren(
-      el('h2', 'game-title', [el('small', '', t('menu.paused')), 'The Silent Annex']),
+      el('h2', 'game-title', [el('small', '', t('menu.paused')), 'Men Engo']),
       el('div', 'signal-line'),
       el('nav', 'menu-list', [
         button('menu-item', t('menu.resume'), () => actions.resume()),

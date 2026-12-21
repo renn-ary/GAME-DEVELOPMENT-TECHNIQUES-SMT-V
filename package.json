@@ -1,8 +1,8 @@
 {
-  "name": "the-silent-annex",
+  "name": "men-engo",
   "private": true,
   "version": "1.0.0",
-  "description": "An original third-person survival-horror vertical slice built with TypeScript, Three.js and Rapier.",
+  "description": "Men Engo: an original third-person survival-horror game built with TypeScript, Three.js and Rapier.",
   "type": "module",
   "scripts": {
     "dev": "vite",

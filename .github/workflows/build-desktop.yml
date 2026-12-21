@@ -1,5 +1,5 @@
 
-name: Build The Silent Annex Desktop
+name: Build Men Engo Desktop
 
 on:
   workflow_dispatch:
@@ -60,7 +60,7 @@ jobs:
         if: matrix.platform == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: The-Silent-Annex-Windows-MSI
+          name: Men-Engo-Windows-MSI
           path: src-tauri/target/release/bundle/msi/*.msi
           if-no-files-found: error
 
@@ -68,7 +68,7 @@ jobs:
         if: matrix.platform == 'macOS Intel x86_64'
         uses: actions/upload-artifact@v4
         with:
-          name: The-Silent-Annex-macOS-Intel-APP
+          name: Men-Engo-macOS-Intel-APP
           path: src-tauri/target/x86_64-apple-darwin/release/bundle/macos/*.app
           if-no-files-found: error
 
@@ -76,6 +76,6 @@ jobs:
         if: matrix.platform == 'macOS Intel x86_64'
         uses: actions/upload-artifact@v4
         with:
-          name: The-Silent-Annex-macOS-Intel-DMG
+          name: Men-Engo-macOS-Intel-DMG
           path: src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*.dmg
           if-no-files-found: error
