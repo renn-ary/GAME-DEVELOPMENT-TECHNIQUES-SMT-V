@@ -2,6 +2,7 @@
 
 export type QualityLevel = 'low' | 'medium' | 'high';
 export type Language = 'id' | 'en';
+export type CameraViewMode = 'firstPerson' | 'thirdPerson';
 
 export type GameAction =
   | 'forward'
@@ -32,6 +33,7 @@ export const DEFAULT_BINDINGS: Record<GameAction, string> = {
 
 export interface SettingsData {
   language: Language;
+  cameraViewMode: CameraViewMode;
   mouseSensitivity: number;
   invertY: boolean;
   masterVolume: number;
@@ -48,6 +50,7 @@ export interface SettingsData {
 
 export const DEFAULT_SETTINGS: SettingsData = {
   language: 'id',
+  cameraViewMode: 'firstPerson',
   mouseSensitivity: 1,
   invertY: false,
   masterVolume: 0.9,
@@ -81,6 +84,7 @@ export function sanitizeSettings(raw: unknown): SettingsData {
   }
   return {
     language: data.language === 'en' ? 'en' : 'id',
+    cameraViewMode: data.cameraViewMode === 'thirdPerson' ? 'thirdPerson' : 'firstPerson',
     mouseSensitivity: inRange(data.mouseSensitivity, 0.2, 3, d.mouseSensitivity),
     invertY: data.invertY === true,
     masterVolume: inRange(data.masterVolume, 0, 1, d.masterVolume),

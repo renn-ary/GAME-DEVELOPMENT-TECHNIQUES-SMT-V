@@ -391,6 +391,7 @@ export class Game {
     this.cameraController.sensitivity = data.mouseSensitivity;
     this.cameraController.invertY = data.invertY;
     this.cameraController.baseFov = data.fov;
+    this.cameraController.viewMode = data.cameraViewMode;
   }
 
   private handleResize(): void {
@@ -1206,8 +1207,8 @@ private menuActions() {
     this.presenter?.update(dt, distance);
 
     // Hides her when the camera has been pushed right up against her by a wall.
-    this.rig.root.visible =
-      this.cameraController.distanceToHead(playerPos) > 0.42;
+    this.rig.root.visible = this.settings.data.cameraViewMode === 'thirdPerson'
+      && this.cameraController.distanceToHead(playerPos) > 0.42;
 
     this.cameraController.camera.getWorldDirection(tempForward);
     this.audio.updateListener(
@@ -1221,7 +1222,7 @@ private menuActions() {
 
   private updateCameraZone(): void {
     const { position } = this.player;
-    const zone = this.settings.data.cinematicCameras
+    const zone = this.settings.data.cinematicCameras && this.settings.data.cameraViewMode === 'thirdPerson'
       ? this.zones.find(this.session.currentRoom, position.x, position.z)
       : null;
     const id = zone?.id ?? null;

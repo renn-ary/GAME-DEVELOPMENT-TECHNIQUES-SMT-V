@@ -10,6 +10,7 @@ const MIN_PITCH = -1.05;
 const MAX_PITCH = 1.05;
 const CAMERA_RADIUS = 0.17;
 const FOLLOW_RATE = 14;
+const FIRST_PERSON_HEIGHT = 1.58;
 const BASE_SENSITIVITY = 0.0023;
 
 const up = new THREE.Vector3(0, 1, 0);
@@ -21,6 +22,7 @@ export class CameraController {
   sensitivity = 1;
   invertY = false;
   baseFov = 62;
+  viewMode: 'firstPerson' | 'thirdPerson' = 'firstPerson';
 
   private pivot = new THREE.Vector3();
   private shoulder = new THREE.Vector3();
@@ -69,6 +71,10 @@ export class CameraController {
     this.zone = null;
     this.zoneBlend = 0;
     this.computeOrbit(position, 0);
+    if (this.viewMode === 'firstPerson') {
+      this.desired.set(position.x, position.y + FIRST_PERSON_HEIGHT, position.z);
+      this.lookTarget.copy(this.desired).addScaledVector(this.forward, 12);
+    }
     this.smoothPos.copy(this.desired);
     this.camera.position.copy(this.desired);
     this.lookSmooth.copy(this.lookTarget);
@@ -136,6 +142,13 @@ export class CameraController {
     this.time += dt;
     this.crouchSmooth += (crouch - this.crouchSmooth) * (1 - Math.exp(-8 * dt));
     this.computeOrbit(playerPos, this.crouchSmooth);
+    if (this.viewMode === 'firstPerson') {
+      // First-person view uses the same yaw/pitch input and player position,
+      // while retaining scripted focus support below.
+      this.desired.set(playerPos.x, playerPos.y + FIRST_PERSON_HEIGHT - this.crouchSmooth * CROUCH_DROP, playerPos.z);
+      this.lookTarget.copy(this.desired).addScaledVector(this.forward, 12);
+      this.boomSmooth = BOOM_LENGTH;
+    }
 
     const follow = 1 - Math.exp(-FOLLOW_RATE * dt);
     this.smoothPos.lerp(this.desired, follow);

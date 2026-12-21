@@ -153,6 +153,13 @@ export class SettingsUI implements Screen {
       el('div', 'settings-group', [el('span', 'label', t('language.title')), language]),
       el('div', 'settings-group', [
         el('span', 'label', t('settings.display')),
+        el('div', 'setting-row', [
+          el('span', '', t('settings.cameraView')),
+          el('div', 'setting-control', [el('div', 'segmented', [
+            this.segmentButton(t('settings.firstPerson'), data.cameraViewMode === 'firstPerson', () => this.settings.update({ cameraViewMode: 'firstPerson' })),
+            this.segmentButton(t('settings.thirdPerson'), data.cameraViewMode === 'thirdPerson', () => this.settings.update({ cameraViewMode: 'thirdPerson' })),
+          ])]),
+        ]),
         this.slider(t('settings.brightness'), 'brightness', 0.5, 2, 0.05, percent),
         qualityRow,
         this.slider(t('settings.scale'), 'renderScale', 0.5, 1, 0.05, percent),
