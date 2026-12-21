@@ -15,7 +15,7 @@ export class PauseMenu implements Screen {
   readonly root: HTMLElement;
 
   constructor(private actions: PauseActions) {
-    this.root = el('div', 'screen menu-screen');
+    this.root = el('div', 'screen menu-screen pause-menu-screen');
     this.render();
   }
 

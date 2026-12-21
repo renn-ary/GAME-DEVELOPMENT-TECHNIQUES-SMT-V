@@ -20,6 +20,9 @@ export class InputManager {
   private padMoveX = 0;
   private padMoveY = 0;
   private padRun = false;
+  private touchMoveX = 0;
+  private touchMoveY = 0;
+  private touchRun = false;
   /** While false, gameplay reads nothing, for example while a menu is open. */
   enabled = false;
   /** Lets automated checks walk the character without real key presses. */
@@ -95,6 +98,26 @@ export class InputManager {
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
+  /** Touchscreen movement is merged with keyboard/gamepad input without changing desktop bindings. */
+  setTouchMove(x: number, y: number): void {
+    this.touchMoveX = Math.max(-1, Math.min(1, x));
+    this.touchMoveY = Math.max(-1, Math.min(1, y));
+  }
+
+  setTouchRun(held: boolean): void {
+    this.touchRun = held;
+  }
+
+  queuePress(action: GameAction): void {
+    if (this.enabled) this.pressed.add(action);
+  }
+
+  addTouchLook(dx: number, dy: number): void {
+    if (!this.enabled) return;
+    this.mouseDX += dx;
+    this.mouseDY += dy;
+  }
+
   /** Reads the gamepad, once per frame. Buttons become the same presses as keyboard keys. */
   pollGamepad(): void {
     this.padMoveX = 0;
@@ -146,14 +169,14 @@ export class InputManager {
   moveAxis(): { x: number; y: number } {
     if (!this.enabled) return { x: 0, y: 0 };
     if (this.scriptedMove) return { x: this.scriptedMove.x, y: this.scriptedMove.y };
-    const x = Number(this.isDown('right')) - Number(this.isDown('left')) + this.padMoveX;
-    const y = Number(this.isDown('forward')) - Number(this.isDown('back')) - this.padMoveY;
+    const x = Number(this.isDown('right')) - Number(this.isDown('left')) + this.padMoveX + this.touchMoveX;
+    const y = Number(this.isDown('forward')) - Number(this.isDown('back')) - this.padMoveY + this.touchMoveY;
     return { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) };
   }
 
   get running(): boolean {
     if (this.scriptedMove) return this.scriptedMove.run;
-    return this.isDown('run') || (this.enabled && this.padRun);
+    return this.isDown('run') || (this.enabled && (this.padRun || this.touchRun));
   }
 
   /** Drops any presses queued while a menu was open, so they don't fire after it closes. */
@@ -161,6 +184,9 @@ export class InputManager {
     this.pressed.clear();
     this.mouseDX = 0;
     this.mouseDY = 0;
+    this.touchMoveX = 0;
+    this.touchMoveY = 0;
+    this.touchRun = false;
   }
 
   dispose(): void {

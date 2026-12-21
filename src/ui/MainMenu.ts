@@ -1,3 +1,5 @@
+import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { t } from '../i18n';
 import { button, el } from './dom';
 import type { Screen } from './UIManager';
@@ -48,7 +50,7 @@ export class MainMenu implements Screen {
   private footerEl: HTMLElement;
 
   constructor(private actions: MainMenuActions) {
-    this.root = el('div', 'screen menu-screen');
+    this.root = el('div', 'screen menu-screen main-menu-screen');
 
     this.subtitleEl = el('small', '', t('menu.subtitle'));
     const title = el('h1', 'game-title', [
@@ -63,7 +65,15 @@ export class MainMenu implements Screen {
     this.loadButton = button('menu-item', t('menu.load'), () => actions.loadGame());
     this.settingsButton = button('menu-item', t('menu.settings'), () => actions.settings());
     this.creditsButton = button('menu-item', t('menu.credits'), () => actions.credits());
-    this.quitButton = button('menu-item', t('menu.quit'), () => actions.quit());
+    this.quitButton = button('menu-item', t('menu.quit'), () => {
+      // Android's previous quit callback only closed a Tauri window, which does
+      // not exist in the Capacitor Android build. Use the native App plugin there.
+      if (Capacitor.getPlatform() === 'android') {
+        void App.exitApp();
+        return;
+      }
+      actions.quit();
+    });
     this.hint = el('div', 'menu-hint');
     this.footerEl = el('div', 'menu-footer', t('menu.footer'));
 

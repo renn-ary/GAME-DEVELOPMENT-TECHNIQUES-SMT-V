@@ -1828,3 +1828,255 @@ input[type="range"]::-moz-range-thumb {
 .desktop-window-button:active {
   filter: brightness(0.8);
 }
+
+
+/* Android landscape: preserve the desktop art direction while fitting the
+   complete menu into short mobile viewports. These rules do not affect desktop. */
+@media screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  html,
+  body {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  #game-canvas,
+  #ui {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .menu-screen {
+    justify-content: center;
+    align-items: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: max(12px, env(safe-area-inset-top))
+      18px max(12px, env(safe-area-inset-bottom))
+      max(28px, calc(env(safe-area-inset-left) + 7vw));
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .menu-screen::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Main and pause menus get larger, thumb-friendly typography on Android.
+     The selectors are deliberately scoped so desktop and other screens stay unchanged. */
+  .menu-screen.main-menu-screen .game-title,
+  .menu-screen.pause-menu-screen .game-title {
+    max-width: 76vw;
+    font-size: clamp(42px, 12.2vh, 64px);
+    line-height: 0.88;
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+
+  .menu-screen.main-menu-screen .game-title small,
+  .menu-screen.pause-menu-screen .game-title small {
+    font-size: 0.31em;
+    margin-bottom: 4px;
+  }
+
+  .menu-screen.main-menu-screen .signal-line,
+  .menu-screen.pause-menu-screen .signal-line {
+    width: min(300px, 48vw);
+    height: 15px;
+    margin: 9px 0 12px;
+    flex: 0 0 auto;
+  }
+
+  .menu-screen.main-menu-screen .menu-list,
+  .menu-screen.pause-menu-screen .menu-list {
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+
+  .menu-screen.main-menu-screen .menu-item,
+  .menu-screen.pause-menu-screen .menu-item {
+    font-size: clamp(18px, 5.1vh, 25px);
+    line-height: 1.12;
+    letter-spacing: 0.14em;
+    padding: 6px 0;
+    min-height: 36px;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  .menu-item:hover:not(:disabled),
+  .menu-item:focus-visible:not(:disabled),
+  .menu-item.nav-focus:not(:disabled) {
+    padding-left: 10px;
+  }
+
+  .menu-screen.main-menu-screen .menu-item:focus,
+  .menu-screen.pause-menu-screen .menu-item:focus {
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #ui,
+  #ui * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .menu-hint {
+    min-height: 0;
+    margin-top: 7px;
+    max-width: 76vw;
+    font-size: clamp(11px, 2.5vh, 13px);
+    line-height: 1.25;
+  }
+
+  .menu-footer {
+    position: static;
+    left: auto;
+    bottom: auto;
+    max-width: 82vw;
+    margin-top: 10px;
+    padding-bottom: 3px;
+    font-size: clamp(10px, 2.2vh, 12px);
+    line-height: 1.25;
+    letter-spacing: 0.11em;
+    white-space: normal;
+  }
+
+  .overlay-screen {
+    padding: max(12px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+
+  .panel {
+    width: min(880px, 100%);
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  .panel-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+
+/* Native Android touch controls. Kept out of desktop builds and shown only by the
+   Capacitor Android runtime while gameplay has control. */
+.mobile-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mobile-controls[hidden] { display: none !important; }
+.mobile-look-area {
+  position: absolute;
+  left: 43%;
+  top: 13%;
+  right: 0;
+  bottom: 13%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.mobile-joystick {
+  position: absolute;
+  left: max(22px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: clamp(112px, 20vh, 158px);
+  height: clamp(112px, 20vh, 158px);
+  border: 2px solid rgba(220, 211, 187, .42);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(13, 16, 17, .48), rgba(13, 16, 17, .2));
+  box-shadow: 0 2px 18px rgba(0,0,0,.3), inset 0 0 18px rgba(0,0,0,.35);
+  pointer-events: auto;
+  touch-action: none;
+}
+.mobile-joystick::before, .mobile-joystick::after {
+  content: '';
+  position: absolute;
+  background: rgba(220, 211, 187, .13);
+  pointer-events: none;
+}
+.mobile-joystick::before { width: 1px; top: 12%; bottom: 12%; left: 50%; }
+.mobile-joystick::after { height: 1px; left: 12%; right: 12%; top: 50%; }
+.mobile-joystick-knob {
+  position: absolute;
+  width: 43%;
+  height: 43%;
+  left: 28.5%;
+  top: 28.5%;
+  border: 1px solid rgba(232, 187, 104, .85);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(201,152,63,.5), rgba(16,19,20,.88));
+  box-shadow: 0 3px 12px rgba(0,0,0,.5);
+  pointer-events: none;
+}
+.mobile-top-controls {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 9px;
+  pointer-events: auto;
+}
+.mobile-action-controls {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(64px, 76px));
+  gap: 9px;
+  align-items: end;
+  pointer-events: auto;
+}
+.mobile-control-button {
+  min-width: 58px;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid rgba(201,152,63,.68);
+  border-radius: 4px;
+  color: #e6deca;
+  background: rgba(8, 11, 12, .76);
+  box-shadow: 0 2px 10px rgba(0,0,0,.32);
+  font: 600 clamp(10px, 2.1vh, 13px)/1 var(--sans);
+  letter-spacing: .12em;
+  text-align: center;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-control-button.pressed,
+.mobile-control-button:active {
+  color: #15110a;
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+}
+.mobile-control-button:disabled,
+.mobile-control-button.disabled {
+  opacity: .35;
+  filter: grayscale(1);
+}
+.mobile-pause { min-width: 48px; min-height: 40px; font-size: 16px; }
+.mobile-inventory, .mobile-journal { min-width: 58px; }
+.mobile-interact { min-height: 50px; border-width: 2px; background: rgba(91, 55, 20, .86); }
+.mobile-interact[hidden] { display: none !important; }
+
+@media (pointer: coarse) and (orientation: landscape) {
+  .mobile-controls { display: block; }
+}

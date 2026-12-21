@@ -56,6 +56,8 @@ import { LEVEL, ROOM_IDS } from "../world/levels";
 import { GameLoop } from "./GameLoop";
 import { GameSession } from "./GameSession";
 import { InputManager } from "./InputManager";
+import { MobileControls } from "../ui/MobileControls";
+import { Capacitor } from "@capacitor/core";
 import { SceneManager } from "./SceneManager";
 import type { EndingId, Vec3 } from "./Script";
 import { Settings } from "./Settings";
@@ -96,6 +98,7 @@ export class Game {
   private hud = new HUD();
   private ui: UIManager;
   private input: InputManager;
+  private mobileControls: MobileControls | null = null;
 
   private mode: GameMode = "booting";
   private session: GameSession;
@@ -152,6 +155,10 @@ export class Game {
     );
     this.ui.hudLayer.append(this.hud.root);
     this.input = new InputManager(canvas, this.settings);
+    if (Capacitor.getPlatform() === 'android') {
+      this.mobileControls = new MobileControls(this.input);
+      uiRoot.append(this.mobileControls.root);
+    }
     this.session = new GameSession(LEVEL);
     this.loop = new GameLoop({
       fixedUpdate: (dt) => this.fixedUpdate(dt),
@@ -182,6 +189,7 @@ export class Game {
       setLanguage(data.language);
       this.ui.refreshLanguage();
       this.hud.refreshLanguage();
+      this.mobileControls?.refreshLanguage();
       if (this.materials) this.materials.refreshLanguage();
       if (this.session) this.hud.setObjective(this.session.objectives.text, false);
       this.applyCameraSettings();
@@ -468,6 +476,7 @@ export class Game {
 
   private enterMenu(): void {
     this.mode = "menu";
+    this.mobileControls?.setVisible(false);
     this.inputLocks = 0;
     this.input.enabled = false;
     this.hud.setVisible(false);
@@ -1124,6 +1133,7 @@ private menuActions() {
 
     const controlling = this.controlling;
     this.input.enabled = controlling;
+    this.mobileControls?.setVisible(controlling);
     this.hud.setMouseHint(
       controlling &&
         this.hadPointerLock &&
@@ -1272,11 +1282,13 @@ private menuActions() {
     if (!this.controlling) {
       this.interaction.clear();
       this.hud.prompt.hide();
+      this.mobileControls?.setInteractState(false, true);
       return;
     }
     const eye = this.player.crouching ? 0.95 : 1.5;
     this.interaction.update(dt, this.session, playerPos, tempAim, eye);
     const focused = this.interaction.focused;
+    this.mobileControls?.setInteractState(Boolean(focused), this.session.hush.active);
     if (focused) {
       this.hud.prompt.show(
         focused.prompt(this.session),
@@ -1371,6 +1383,7 @@ private menuActions() {
   /** Releases everything the game holds on to. Used when the page is hot-reloaded during development. */
   dispose(): void {
     this.loop.dispose();
+    this.mobileControls?.dispose();
     this.input.dispose();
     this.retireSession();
     this.presenter?.dispose();
