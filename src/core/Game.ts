@@ -599,6 +599,12 @@ private menuActions() {
       LEVEL.start.yaw,
       LEVEL.start.room,
     );
+
+    // Create a valid starting autosave immediately. This enables Continue and
+    // Load Game after the player has started at least one new game, even before
+    // reaching the first in-world checkpoint.
+    this.saves.save("auto", this.session.toSave());
+
     this.flashlightOn = true;
     this.lighting.flashlight.intensity = 0;
 

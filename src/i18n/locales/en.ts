@@ -169,7 +169,7 @@ export const EN: Record<keyof typeof ID, string> = {
   'save.err.invalidPos': 'Checkpoint position is invalid',
 
   // Confirmations
-  'confirm.newGame.message': 'Start again from the beginning? Your saved logs are kept, but the autosave will be replaced as soon as you reach a checkpoint.',
+  'confirm.newGame.message': 'Start again from the beginning? Your saved logs are kept, but the autosave will be replaced immediately with the new game.',
   'confirm.newGame.confirm': 'Begin',
   'confirm.quality.message': 'Changing graphics quality rebuilds every texture, so the page has to reload. Unsaved progress since your last checkpoint will be lost.',
   'confirm.quality.confirm': 'Reload Now',

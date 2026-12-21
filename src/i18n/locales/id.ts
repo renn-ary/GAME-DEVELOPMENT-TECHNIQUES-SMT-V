@@ -168,7 +168,7 @@ export const ID = {
   'save.err.invalidPos': 'Posisi titik simpan tidak valid',
 
   // Confirmations
-  'confirm.newGame.message': 'Mulai ulang dari awal? Log tersimpanmu tetap aman, tetapi simpanan otomatis akan ditimpa begitu kau mencapai titik simpan.',
+  'confirm.newGame.message': 'Mulai ulang dari awal? Log tersimpanmu tetap aman, tetapi simpanan otomatis akan langsung diganti dengan permainan baru.',
   'confirm.newGame.confirm': 'Mulai',
   'confirm.quality.message': 'Mengubah kualitas grafis akan membangun ulang semua tekstur, sehingga halaman harus dimuat ulang. Kemajuan yang belum tersimpan sejak titik simpan terakhir akan hilang.',
   'confirm.quality.confirm': 'Muat Ulang Sekarang',
